@@ -1,0 +1,235 @@
+/*
+ * Design tokens: the only place where raw colors, sizes and timings live.
+ * Components use the semantic tokens (--color-*, --space-*, --text-*...), never hex values.
+ * Contrast of every text pair was checked (WCAG 2.2): main text >= 7:1 (AAA), secondary >= 4.5:1,
+ * borders of controls >= 3:1. Values are documented in docs/CHECKLIST-A11Y.md.
+ * Sizes are in rem so the "tamanho da letra" setting scales the whole interface.
+ */
+:root {
+  /* ---- Palette (primitives) ---- */
+  --navy-900: #17324d;
+  --navy-100: #e8eef4;
+  --green-700: #2f7568;
+  --green-800: #1e5a4e;
+  --green-100: #e6f2ef;
+  --ink-900: #17202a;
+  --ink-600: #56636f;
+  --ink-500: #7a8794;
+  --gray-200: #d9e0e6;
+  --gray-50: #f3f5f6;
+  --white: #ffffff;
+  --amber-900: #6b4400;
+  --amber-700: #b45309;
+  --amber-300: #ffb547;
+  --amber-100: #fff4db;
+  --red-800: #9b2226;
+  --red-700: #a3262a;
+  --red-100: #fdecec;
+
+  /* ---- Semantic colors ---- */
+  --color-bg: var(--gray-50);
+  --color-surface: var(--white);
+  --color-surface-sunken: var(--gray-50);
+  --color-text: var(--ink-900);
+  --color-text-muted: var(--ink-600);
+  --color-primary: var(--navy-900);
+  --color-on-primary: var(--white);
+  --color-primary-soft: var(--navy-100);
+  --color-secondary: var(--green-700);
+  --color-on-secondary: var(--white);
+  --color-border: var(--gray-200);
+  --color-border-strong: var(--ink-500);
+  --color-focus: var(--amber-700);
+  --color-money-in: var(--green-800);
+  --color-money-out: var(--red-700);
+  --color-ok-text: var(--green-800);
+  --color-ok-bg: var(--green-100);
+  --color-warn-text: var(--amber-900);
+  --color-warn-bg: var(--amber-100);
+  --color-warn-bar: var(--amber-700);
+  --color-danger-text: var(--red-800);
+  --color-danger-bg: var(--red-100);
+  --color-info-text: var(--navy-900);
+  --color-info-bg: var(--navy-100);
+  --color-scrim: rgb(23 32 42 / 0.55);
+
+  /* The balance card is the one bold element: solid institutional navy. */
+  --color-hero-bg: var(--navy-900);
+  --color-hero-text: var(--white);
+  --color-hero-muted: #c9d8ea;
+  --color-hero-negative: #f4a3a3;
+  --color-hero-control: rgb(255 255 255 / 0.12);
+  --color-hero-focus: var(--amber-300);
+  --color-hero-border: transparent;
+
+  /* Support mode banner: distinct from everything else on purpose. */
+  --color-banner-view-bg: var(--amber-100);
+  --color-banner-view-text: var(--amber-900);
+
+  /* ---- Type ---- */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --text-sm: 0.9rem;
+  --text-md: 1rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.6rem;
+  --text-display: 2.4rem;
+  --text-tab: min(
+    0.9rem,
+    18px
+  ); /* five tab labels must fit a 320px phone even with "letra muito grande" */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-tight: 1.2;
+  --leading-body: 1.5;
+
+  /* ---- Space (4-point scale, in rem) ---- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* ---- Shape ---- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --border-thin: 1px;
+  --border-control: 2px;
+  --focus-ring: 3px;
+
+  /* ---- Elevation: only floating layers (sheet, toast) get a shadow ---- */
+  --shadow-float: 0 -2px 12px rgb(23 32 42 / 0.12);
+
+  /* ---- Sizes ---- */
+  --tap: max(
+    3.5rem,
+    56px
+  ); /* WCAG 2.5.5 and the brief: never below 56px, more with larger letters */
+  --tap-sm: max(3rem, 56px);
+  --tabbar-height: 4.5rem;
+  --content-max: 36rem;
+  --gutter: clamp(
+    12px,
+    4vw,
+    24px
+  ); /* page side margin: grows with the screen, not with the letter size */
+  --icon-md: 1.4em;
+
+  /* ---- Motion ---- */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  color-scheme: light;
+  font-size: 112.5%; /* 18px */
+}
+
+:root[data-font='large'] {
+  font-size: 125%;
+} /* 20px */
+:root[data-font='xlarge'] {
+  font-size: 143.75%;
+} /* 23px */
+
+:root[data-theme='dark'] {
+  --color-bg: #0f1720;
+  --color-surface: #17212d;
+  --color-surface-sunken: #0f1720;
+  --color-text: #e9eef3;
+  --color-text-muted: #a9b6c2;
+  --color-primary: #9ec1e6;
+  --color-on-primary: #0f1720;
+  --color-primary-soft: #17324d;
+  --color-secondary: #7cc4b2;
+  --color-on-secondary: #0f1720;
+  --color-border: #2a3746;
+  --color-border-strong: #7a8a99;
+  --color-focus: var(--amber-300);
+  --color-money-in: #7cc4b2;
+  --color-money-out: #f4a3a3;
+  --color-ok-text: #7cc4b2;
+  --color-ok-bg: #12312b;
+  --color-warn-text: #ffd58a;
+  --color-warn-bg: #3a2a06;
+  --color-warn-bar: var(--amber-300);
+  --color-danger-text: #f4a3a3;
+  --color-danger-bg: #3a1518;
+  --color-info-text: #c9d8ea;
+  --color-info-bg: #17324d;
+  --color-scrim: rgb(0 0 0 / 0.65);
+  --color-hero-border: #2a4a6b;
+  --color-banner-view-bg: #3a2a06;
+  --color-banner-view-text: #ffd58a;
+  --shadow-float: 0 -2px 12px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+/* High contrast: black on white (or white on black), thick borders. Wins over the theme colors. */
+:root[data-contrast='high'] {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #ffffff;
+  --color-text: #000000;
+  --color-text-muted: #000000;
+  --color-primary: #000000;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #ffffff;
+  --color-secondary: #000000;
+  --color-on-secondary: #ffffff;
+  --color-border: #000000;
+  --color-border-strong: #000000;
+  --color-money-in: #00502a;
+  --color-money-out: #8a0010;
+  --color-ok-text: #000000;
+  --color-ok-bg: #ffffff;
+  --color-warn-text: #000000;
+  --color-warn-bg: #ffffff;
+  --color-danger-text: #000000;
+  --color-danger-bg: #ffffff;
+  --color-info-text: #000000;
+  --color-info-bg: #ffffff;
+  --color-hero-bg: #000000;
+  --color-hero-text: #ffffff;
+  --color-hero-muted: #ffffff;
+  --color-hero-negative: #ffc2c8;
+  --color-hero-border: #000000;
+  --color-banner-view-bg: #000000;
+  --color-banner-view-text: #ffffff;
+  --border-thin: 2px;
+  --border-control: 3px;
+  color-scheme: light;
+}
+:root[data-contrast='high'][data-theme='dark'] {
+  --color-bg: #000000;
+  --color-surface: #000000;
+  --color-surface-sunken: #000000;
+  --color-text: #ffffff;
+  --color-text-muted: #ffffff;
+  --color-primary: #ffffff;
+  --color-on-primary: #000000;
+  --color-primary-soft: #000000;
+  --color-secondary: #ffffff;
+  --color-on-secondary: #000000;
+  --color-border: #ffffff;
+  --color-border-strong: #ffffff;
+  --color-money-in: #7dffb3;
+  --color-money-out: #ffb3bb;
+  --color-ok-text: #ffffff;
+  --color-ok-bg: #000000;
+  --color-warn-text: #ffffff;
+  --color-warn-bg: #000000;
+  --color-danger-text: #ffffff;
+  --color-danger-bg: #000000;
+  --color-info-text: #ffffff;
+  --color-info-bg: #000000;
+  --color-hero-border: #ffffff;
+  --color-banner-view-bg: #ffffff;
+  --color-banner-view-text: #000000;
+  color-scheme: dark;
+}
