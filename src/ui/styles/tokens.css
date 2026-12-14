@@ -123,6 +123,8 @@
   --measure: 65ch;
 
   /* ---- Space (4-point scale, in rem) ---- */
+  /* Hairline gaps inside a single text block. */
+  --space-px: 2px;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -142,8 +144,13 @@
   --radius-sheet: 20px;
   --radius-pill: 999px;
   --border-thin: 1px;
+  /* The red margin line of the notebook page. */
+  --border-margin: 2px;
+  /* The bar above the current tab. */
+  --border-tab: 3px;
   --border-control: 2px;
   --border-accent: 5px; /* left bar of warnings */
+  --focus-offset: 2px;
   --focus-ring: 3px;
 
   /* ---- Elevation: only layers that float (sheet, toast) ---- */

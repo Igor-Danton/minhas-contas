@@ -72,7 +72,7 @@
   top: 0;
   bottom: 0;
   left: var(--margin-inset);
-  border-left: 2px solid var(--color-margin);
+  border-left: var(--border-margin) solid var(--color-margin);
 }
 .balance :focus-visible {
   outline-color: var(--color-hero-focus);
@@ -485,7 +485,7 @@ button.bill-main {
   flex-direction: column;
   min-width: 0;
   line-height: var(--leading-tight);
-  gap: 2px;
+  gap: var(--space-px);
 }
 .bill-name {
   font-weight: var(--weight-bold);
@@ -534,7 +534,7 @@ button.bill-main {
   align-items: center;
   justify-content: center;
   line-height: 1;
-  gap: 2px;
+  gap: var(--space-px);
 }
 .date-tile-day {
   font-size: var(--text-lg);
@@ -580,7 +580,7 @@ button.bill-main {
   top: 0;
   bottom: 0;
   left: var(--margin-inset);
-  border-left: 2px solid var(--color-margin);
+  border-left: var(--border-margin) solid var(--color-margin);
 }
 .invoice-title {
   font-size: var(--text-md);
@@ -886,7 +886,7 @@ button.bill-main {
   top: 0;
   bottom: 0;
   left: var(--margin-inset);
-  border-left: 2px solid var(--color-margin);
+  border-left: var(--border-margin) solid var(--color-margin);
 }
 .amount-display-error {
   border: var(--border-control) solid var(--color-danger-text);
@@ -987,7 +987,7 @@ button.bill-main {
   display: flex;
   width: 3.5rem;
   height: 2rem;
-  padding: 2px;
+  padding: var(--space-px);
   border-radius: var(--radius-pill);
   border: var(--border-control) solid var(--color-border-strong);
   background: var(--color-surface-sunken);
@@ -1120,14 +1120,14 @@ details.more[open] > summary {
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  padding-inline: 2px;
+  padding-inline: var(--space-px);
   color: var(--color-text-muted);
   text-decoration: none;
   font-size: var(--text-tab);
   line-height: var(--leading-tight);
   font-weight: var(--weight-semibold);
-  border-top: 3px solid transparent;
-  margin-top: -1px;
+  border-top: var(--border-tab) solid transparent;
+  margin-top: calc(-1 * var(--border-thin));
 }
 .tabbar a[aria-current='page'] {
   color: var(--color-primary);
