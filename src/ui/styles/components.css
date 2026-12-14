@@ -44,7 +44,7 @@
   padding: 0 var(--space-4) 0 var(--space-2);
   margin-left: calc(var(--space-2) * -1);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-button);
   background: none;
   color: var(--color-primary);
   font-weight: var(--weight-semibold);
@@ -56,7 +56,7 @@
 
 /* ================= Balance (hero) ================= */
 .balance {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-page);
   border: var(--border-thin) solid var(--color-hero-border);
   padding: var(--space-5);
   color: var(--color-hero-text);
@@ -130,7 +130,7 @@
 .btn {
   min-height: var(--tap);
   padding: var(--space-2) var(--space-5);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-button);
   border: var(--border-control) solid var(--color-primary);
   background: var(--color-surface);
   color: var(--color-primary);
@@ -189,7 +189,7 @@
   min-height: calc(var(--tap) * 1.75);
   padding: var(--space-3) var(--space-2);
   border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-button);
   background: var(--color-surface);
   color: var(--color-text);
   font-weight: var(--weight-semibold);
@@ -223,7 +223,7 @@
 .card {
   background: var(--color-surface);
   border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-row);
   padding: var(--space-4);
 }
 .empty {
@@ -271,7 +271,7 @@
 .row {
   background: var(--color-surface);
   border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-row);
   padding: var(--space-3);
 }
 /* Statement layout: icon | title + value on the first line | detail across the second line. */
@@ -375,7 +375,7 @@ button.row:active {
 .badge {
   display: inline-block;
   padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-chip);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   white-space: nowrap;
@@ -403,7 +403,7 @@ button.row:active {
 
 /* ================= Alerts ================= */
 .alert {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-row);
   padding: var(--space-4);
   border: var(--border-thin) solid currentColor;
   border-left-width: 6px;
@@ -469,7 +469,7 @@ button.row:active {
 .input {
   min-height: var(--tap);
   border: var(--border-control) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   padding: var(--space-2) var(--space-3);
   background: var(--color-surface);
   width: 100%;
@@ -511,7 +511,7 @@ button.row:active {
 .choice {
   min-height: var(--tap);
   border: var(--border-control) solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   background: var(--color-surface);
   padding: var(--space-2) var(--space-3);
   font-weight: var(--weight-semibold);
@@ -556,7 +556,7 @@ button.row:active {
   min-height: var(--tap);
   width: 100%;
   border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-row);
   background: var(--color-surface);
   padding: var(--space-3) var(--space-4);
   cursor: pointer;
@@ -722,7 +722,7 @@ details.more[open] > summary {
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--color-bg);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   box-shadow: var(--shadow-float);
   padding: var(--space-4) var(--gutter) calc(var(--space-5) + env(safe-area-inset-bottom));
   display: flex;
@@ -762,7 +762,7 @@ details.more[open] > summary {
   max-width: calc(var(--content-max) - var(--space-8));
   background: var(--color-text);
   color: var(--color-bg);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-row);
   box-shadow: var(--shadow-float);
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   display: flex;
@@ -907,7 +907,7 @@ details.more[open] > summary {
     padding-top: var(--space-6);
   }
   .sheet {
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-sheet);
     margin-bottom: var(--space-6);
   }
   .sheet-backdrop {
@@ -933,7 +933,7 @@ details.more[open] > summary {
   align-items: center;
   background: var(--color-surface);
   border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-row);
   padding: var(--space-3);
 }
 .report-name {

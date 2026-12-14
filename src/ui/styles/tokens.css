@@ -1,89 +1,126 @@
 /*
  * Design tokens: the only place where raw colors, sizes and timings live.
+ * Direction "Caderninho": the household account book kept in a drawer. Blue ink on cool white
+ * paper, ruled lines and a red margin only on the "Sobrou" page, a highlighter for what is due.
  * Components use the semantic tokens (--color-*, --space-*, --text-*...), never hex values.
- * Contrast of every text pair was checked (WCAG 2.2): main text >= 7:1 (AAA), secondary >= 4.5:1,
- * borders of controls >= 3:1. Values are documented in docs/CHECKLIST-A11Y.md.
+ * Every text/background pair is measured by scripts/contrast-report.mjs (docs/redesign/CONTRASTE.md).
  * Sizes are in rem so the "tamanho da letra" setting scales the whole interface.
  */
+
+/* Self-hosted, latin subset, two weights (about 25 KB together). The fallback face has its metrics
+   adjusted to Atkinson Hyperlegible Next, so the page does not jump when the font arrives. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/atkinson-hyperlegible-next-latin-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/atkinson-hyperlegible-next-latin-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Fallback';
+  src: local('Roboto'), local('Arial'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 97.8%;
+  ascent-override: 100.7%;
+  descent-override: 32.3%;
+  line-gap-override: 0%;
+}
+
 :root {
   /* ---- Palette (primitives) ---- */
-  --navy-900: #17324d;
-  --navy-100: #e8eef4;
-  --green-700: #2f7568;
-  --green-800: #1e5a4e;
-  --green-100: #e6f2ef;
-  --ink-900: #17202a;
-  --ink-600: #56636f;
-  --ink-500: #7a8794;
-  --gray-200: #d9e0e6;
-  --gray-50: #f3f5f6;
   --white: #ffffff;
-  --amber-900: #6b4400;
-  --amber-700: #b45309;
-  --amber-300: #ffb547;
-  --amber-100: #fff4db;
-  --red-800: #9b2226;
-  --red-700: #a3262a;
-  --red-100: #fdecec;
+  --ink-900: #1c2433; /* text */
+  --ink-600: #4e5b6e; /* secondary text */
+  --ink-500: #66758a; /* control borders */
+  --tinta-800: #1e3170; /* blue ink: the brand color */
+  --tinta-900: #14224f;
+  --tinta-100: #e6ecf7;
+  --papel-50: #f3f6fa; /* page */
+  --papel-100: #eaf0f6;
+  --pauta-300: #cfdcea; /* ruled line, card borders */
+  --pauta-200: #dbe5f0;
+  --margem-500: #d2483f; /* the notebook margin: decoration only, never text */
+  --verde-800: #0b6650; /* teal-leaning green: stays apart from red for red-green color blindness */
+  --verde-100: #e2f2ed;
+  --vermelho-800: #b0261c;
+  --vermelho-100: #fbeae8;
+  --marca-300: #fbe38e; /* highlighter */
+  --marca-900: #5c4300;
+  --ambar-700: #9a5800;
 
   /* ---- Semantic colors ---- */
-  --color-bg: var(--gray-50);
+  --color-bg: var(--papel-50);
   --color-surface: var(--white);
-  --color-surface-sunken: var(--gray-50);
+  --color-surface-sunken: var(--papel-100);
   --color-text: var(--ink-900);
   --color-text-muted: var(--ink-600);
-  --color-primary: var(--navy-900);
+  --color-primary: var(--tinta-800);
+  --color-primary-strong: var(--tinta-900);
   --color-on-primary: var(--white);
-  --color-primary-soft: var(--navy-100);
-  --color-secondary: var(--green-700);
+  --color-primary-soft: var(--tinta-100);
+  --color-secondary: var(--verde-800);
   --color-on-secondary: var(--white);
-  --color-border: var(--gray-200);
+  --color-border: var(--pauta-300);
   --color-border-strong: var(--ink-500);
-  --color-focus: var(--amber-700);
-  --color-money-in: var(--green-800);
-  --color-money-out: var(--red-700);
-  --color-ok-text: var(--green-800);
-  --color-ok-bg: var(--green-100);
-  --color-warn-text: var(--amber-900);
-  --color-warn-bg: var(--amber-100);
-  --color-warn-bar: var(--amber-700);
-  --color-danger-text: var(--red-800);
-  --color-danger-bg: var(--red-100);
-  --color-info-text: var(--navy-900);
-  --color-info-bg: var(--navy-100);
-  --color-scrim: rgb(23 32 42 / 0.55);
+  --color-focus: var(--ambar-700);
+  --color-money-in: var(--verde-800);
+  --color-money-out: var(--vermelho-800);
+  --color-ok-text: var(--verde-800);
+  --color-ok-bg: var(--verde-100);
+  --color-warn-text: var(--marca-900);
+  --color-warn-bg: var(--marca-300);
+  --color-warn-bar: var(--ambar-700);
+  --color-danger-text: var(--vermelho-800);
+  --color-danger-bg: var(--vermelho-100);
+  --color-on-danger: var(--white);
+  --color-info-text: var(--tinta-800);
+  --color-info-bg: var(--tinta-100);
+  --color-scrim: rgb(28 36 51 / 0.55);
 
-  /* The balance card is the one bold element: solid institutional navy. */
-  --color-hero-bg: var(--navy-900);
-  --color-hero-text: var(--white);
-  --color-hero-muted: #c9d8ea;
-  --color-hero-negative: #f4a3a3;
-  --color-hero-control: rgb(255 255 255 / 0.12);
-  --color-hero-focus: var(--amber-300);
-  --color-hero-border: transparent;
+  /* Notebook details: the ruled lines and the red margin of the "Sobrou" page. */
+  --color-rule: var(--pauta-200);
+  --color-margin: var(--margem-500);
+
+  /* The "Sobrou" page is the one bold element. */
+  --color-hero-bg: var(--white);
+  --color-hero-text: var(--ink-900);
+  --color-hero-muted: var(--ink-600);
+  --color-hero-amount: var(--tinta-800);
+  --color-hero-negative: var(--vermelho-800);
+  --color-hero-control: var(--tinta-100);
+  --color-hero-focus: var(--ambar-700);
+  --color-hero-border: var(--pauta-300);
 
   /* Support mode banner: distinct from everything else on purpose. */
-  --color-banner-view-bg: var(--amber-100);
-  --color-banner-view-text: var(--amber-900);
+  --color-banner-view-bg: var(--marca-300);
+  --color-banner-view-text: var(--marca-900);
 
-  /* ---- Type ---- */
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
-  --text-sm: 0.9rem;
-  --text-md: 1rem;
-  --text-lg: 1.15rem;
-  --text-xl: 1.35rem;
-  --text-2xl: 1.6rem;
-  --text-display: 2.4rem;
+  /* ---- Type: modular scale 1.2 on an 18px base ---- */
+  --font-sans:
+    'Atkinson Hyperlegible Next', 'Atkinson Fallback', system-ui, -apple-system, 'Segoe UI', Roboto,
+    sans-serif;
+  --text-sm: 0.889rem; /* 16px */
+  --text-md: 1rem; /* 18px */
+  --text-lg: 1.2rem; /* 21.6px */
+  --text-xl: 1.44rem; /* 25.9px */
+  --text-2xl: 1.728rem; /* 31.1px */
+  --text-display: 2.488rem; /* 44.8px */
   --text-tab: min(
-    0.9rem,
+    0.889rem,
     18px
   ); /* five tab labels must fit a 320px phone even with "letra muito grande" */
   --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-semibold: 600;
+  --weight-semibold: 700; /* the font has two weights: 400 and 700 */
   --weight-bold: 700;
   --leading-tight: 1.2;
   --leading-body: 1.5;
+  --measure: 65ch;
 
   /* ---- Space (4-point scale, in rem) ---- */
   --space-1: 0.25rem;
@@ -93,18 +130,24 @@
   --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --rule-gap: 2.25rem; /* distance between the ruled lines of the "Sobrou" page */
+  --margin-inset: 2.25rem; /* where the red margin line sits */
 
-  /* ---- Shape ---- */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  /* ---- Shape: radius follows the role, not one value for everything ---- */
+  --radius-chip: 6px;
+  --radius-page: 6px; /* paper: the "Sobrou" page and the invoice */
+  --radius-field: 10px;
+  --radius-row: 12px;
+  --radius-button: 14px;
+  --radius-sheet: 20px;
   --radius-pill: 999px;
   --border-thin: 1px;
   --border-control: 2px;
+  --border-accent: 5px; /* left bar of warnings */
   --focus-ring: 3px;
 
-  /* ---- Elevation: only floating layers (sheet, toast) get a shadow ---- */
-  --shadow-float: 0 -2px 12px rgb(23 32 42 / 0.12);
+  /* ---- Elevation: only layers that float (sheet, toast) ---- */
+  --shadow-float: 0 -4px 20px rgb(28 36 51 / 0.16);
 
   /* ---- Sizes ---- */
   --tap: max(
@@ -112,6 +155,7 @@
     56px
   ); /* WCAG 2.5.5 and the brief: never below 56px, more with larger letters */
   --tap-sm: max(3rem, 56px);
+  --key-height: max(3.5rem, 56px);
   --tabbar-height: 4.5rem;
   --content-max: 36rem;
   --gutter: clamp(
@@ -120,11 +164,14 @@
     24px
   ); /* page side margin: grows with the screen, not with the letter size */
   --icon-md: 1.4em;
+  --date-tile: 3.25rem;
 
-  /* ---- Motion ---- */
+  /* ---- Motion: only as an answer to something the person did ---- */
   --duration-fast: 120ms;
-  --duration-base: 180ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
   --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
 
   color-scheme: light;
   font-size: 112.5%; /* 18px */
@@ -137,36 +184,48 @@
   font-size: 143.75%;
 } /* 23px */
 
+/* Dark: the same notebook read at night. Light ink on deep blue paper. */
 :root[data-theme='dark'] {
-  --color-bg: #0f1720;
-  --color-surface: #17212d;
-  --color-surface-sunken: #0f1720;
-  --color-text: #e9eef3;
-  --color-text-muted: #a9b6c2;
-  --color-primary: #9ec1e6;
-  --color-on-primary: #0f1720;
-  --color-primary-soft: #17324d;
-  --color-secondary: #7cc4b2;
-  --color-on-secondary: #0f1720;
-  --color-border: #2a3746;
-  --color-border-strong: #7a8a99;
-  --color-focus: var(--amber-300);
-  --color-money-in: #7cc4b2;
-  --color-money-out: #f4a3a3;
-  --color-ok-text: #7cc4b2;
-  --color-ok-bg: #12312b;
-  --color-warn-text: #ffd58a;
-  --color-warn-bg: #3a2a06;
-  --color-warn-bar: var(--amber-300);
-  --color-danger-text: #f4a3a3;
-  --color-danger-bg: #3a1518;
-  --color-info-text: #c9d8ea;
-  --color-info-bg: #17324d;
+  --color-bg: #0f1522;
+  --color-surface: #182134;
+  --color-surface-sunken: #121a2a;
+  --color-text: #e8edf5;
+  --color-text-muted: #aab6c8;
+  --color-primary: #a9c1f5;
+  --color-primary-strong: #c8d6f8;
+  --color-on-primary: #0f1522;
+  --color-primary-soft: #22305a;
+  --color-secondary: #9fe6d0;
+  --color-on-secondary: #0f1522;
+  --color-border: #2c3a55;
+  --color-border-strong: #8090a8;
+  --color-focus: #ffc35c;
+  --color-money-in: #9fe6d0;
+  --color-money-out: #ff8f7a;
+  --color-ok-text: #9fe6d0;
+  --color-ok-bg: #12301f;
+  --color-warn-text: #fbe38e;
+  --color-warn-bg: #3b3107;
+  --color-warn-bar: #e0b43c;
+  --color-danger-text: #ff8f7a;
+  --color-danger-bg: #3d1714;
+  --color-on-danger: #0f1522;
+  --color-info-text: #c8d6f8;
+  --color-info-bg: #22305a;
   --color-scrim: rgb(0 0 0 / 0.65);
-  --color-hero-border: #2a4a6b;
-  --color-banner-view-bg: #3a2a06;
-  --color-banner-view-text: #ffd58a;
-  --shadow-float: 0 -2px 12px rgb(0 0 0 / 0.5);
+  --color-rule: #26324a;
+  --color-margin: #b4524a;
+  --color-hero-bg: #182134;
+  --color-hero-text: #e8edf5;
+  --color-hero-muted: #aab6c8;
+  --color-hero-amount: #c8d6f8;
+  --color-hero-negative: #ff8f7a;
+  --color-hero-control: #22305a;
+  --color-hero-focus: #ffc35c;
+  --color-hero-border: #2c3a55;
+  --color-banner-view-bg: #3b3107;
+  --color-banner-view-text: #fbe38e;
+  --shadow-float: 0 -4px 20px rgb(0 0 0 / 0.5);
   color-scheme: dark;
 }
 
@@ -178,26 +237,35 @@
   --color-text: #000000;
   --color-text-muted: #000000;
   --color-primary: #000000;
+  --color-primary-strong: #000000;
   --color-on-primary: #ffffff;
   --color-primary-soft: #ffffff;
   --color-secondary: #000000;
   --color-on-secondary: #ffffff;
   --color-border: #000000;
   --color-border-strong: #000000;
-  --color-money-in: #00502a;
-  --color-money-out: #8a0010;
+  --color-focus: #0040c0;
+  --color-money-in: #004d40;
+  --color-money-out: #9a0000;
   --color-ok-text: #000000;
   --color-ok-bg: #ffffff;
   --color-warn-text: #000000;
   --color-warn-bg: #ffffff;
+  --color-warn-bar: #000000;
   --color-danger-text: #000000;
   --color-danger-bg: #ffffff;
+  --color-on-danger: #ffffff;
   --color-info-text: #000000;
   --color-info-bg: #ffffff;
-  --color-hero-bg: #000000;
-  --color-hero-text: #ffffff;
-  --color-hero-muted: #ffffff;
-  --color-hero-negative: #ffc2c8;
+  --color-rule: transparent;
+  --color-margin: #000000;
+  --color-hero-bg: #ffffff;
+  --color-hero-text: #000000;
+  --color-hero-muted: #000000;
+  --color-hero-amount: #000000;
+  --color-hero-negative: #9a0000;
+  --color-hero-control: #ffffff;
+  --color-hero-focus: #0040c0;
   --color-hero-border: #000000;
   --color-banner-view-bg: #000000;
   --color-banner-view-text: #ffffff;
@@ -212,22 +280,34 @@
   --color-text: #ffffff;
   --color-text-muted: #ffffff;
   --color-primary: #ffffff;
+  --color-primary-strong: #ffffff;
   --color-on-primary: #000000;
   --color-primary-soft: #000000;
   --color-secondary: #ffffff;
   --color-on-secondary: #000000;
   --color-border: #ffffff;
   --color-border-strong: #ffffff;
-  --color-money-in: #7dffb3;
-  --color-money-out: #ffb3bb;
+  --color-focus: #ffd23f;
+  --color-money-in: #8ffff0;
+  --color-money-out: #ff9a8a;
   --color-ok-text: #ffffff;
   --color-ok-bg: #000000;
   --color-warn-text: #ffffff;
   --color-warn-bg: #000000;
+  --color-warn-bar: #ffffff;
   --color-danger-text: #ffffff;
   --color-danger-bg: #000000;
+  --color-on-danger: #000000;
   --color-info-text: #ffffff;
   --color-info-bg: #000000;
+  --color-margin: #ffffff;
+  --color-hero-bg: #000000;
+  --color-hero-text: #ffffff;
+  --color-hero-muted: #ffffff;
+  --color-hero-amount: #ffffff;
+  --color-hero-negative: #ff9a8a;
+  --color-hero-control: #000000;
+  --color-hero-focus: #ffd23f;
   --color-hero-border: #ffffff;
   --color-banner-view-bg: #ffffff;
   --color-banner-view-text: #000000;
