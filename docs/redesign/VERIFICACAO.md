@@ -32,7 +32,7 @@ As capturas "antes" saíram da branch `main` (commit `8b6c94a`) pelo mesmo rotei
 
 ## 4. Lighthouse (celular)
 
-✅ Lighthouse 12, perfil mobile (Moto G Power, 4G lento simulado), contra o build de produção (`vite preview`), três rodadas:
+✅ Lighthouse 12, perfil mobile (Moto G Power, 4G lento simulado), contra o build de produção (`vite preview`) do commit `d39c2a2`, três rodadas. Depois dele, só o seletor de mês e um ícone do tutorial mudaram.
 
 | Rodada | Desempenho | Acessibilidade | Boas práticas | FCP   | LCP   | TBT   | CLS |
 | ------ | ---------- | -------------- | ------------- | ----- | ----- | ----- | --- |
@@ -44,16 +44,16 @@ Relatório da rodada 1: [`lighthouse/mobile.html`](lighthouse/mobile.html). O Li
 
 ## 5. Tamanho real do pacote
 
-✅ `npm run build`:
+✅ `npm run build` no estado final da branch (números do Vite):
 
 | Arquivo                     | Tamanho                 | gzip     |
 | --------------------------- | ----------------------- | -------- |
-| JavaScript do app           | 152,97 KB               | 48,98 KB |
-| CSS                         | 33,98 KB                | 6,62 KB  |
-| workbox-window              | 5,65 KB                 | 2,25 KB  |
+| JavaScript do app           | 153,08 KB               | 49,48 KB |
+| CSS                         | 34,20 KB                | 6,65 KB  |
+| workbox-window              | 5,65 KB                 | 2,20 KB  |
 | Fonte 400 (woff2, latino)   | 12,10 KB                | —        |
 | Fonte 700 (woff2, latino)   | 12,73 KB                | —        |
-| Pré-cache do service worker | 221,85 KB (19 arquivos) | —        |
+| Pré-cache do service worker | 222,18 KB (19 arquivos) | —        |
 
 Tudo funciona sem internet depois da primeira abertura: a fonte entra no pré-cache.
 
