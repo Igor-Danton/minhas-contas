@@ -35,6 +35,17 @@ Legenda: ✅ verificado · ⏳ pendente de verificação no aparelho real.
 | Escuro: secundário `#A9B6C2` / `#17212D`     | 7,86               | AAA                          |
 | Escuro: borda de campo `#7A8A99` / `#17212D` | 4,58               | ≥3:1                         |
 
+## Telas e folhas da V2 (Dívidas, Relatórios, Metas, Limites sugeridos)
+
+Conferir com todos os recursos ligados e os dados de exemplo (**Mais → Modo suporte → Ver um exemplo com dados fictícios**), em 320 px com "Letra muito grande" e em 375 px, nos temas claro, escuro e alto contraste:
+
+- ⏳ Dívidas (`#/mais/dividas`) e folha de dívida (DebtSheet).
+- ⏳ Relatórios (`#/mais/relatorios`).
+- ⏳ Metas (`#/mais/metas`) e folha de meta (GoalSheet).
+- ⏳ Limites com "Usar sugestão" (`#/mais/limites`).
+- ⏳ Interruptores de Recursos extras em Ajustes (`role="switch"` com estado escrito).
+- ⏳ Em todas: sem rolagem lateral, controles com 56 px ou mais, nenhum texto cortado, erros perto do campo com `role="alert"`.
+
 ## Estrutura e interação
 
 - ✅ Ícones são sempre acompanhados de texto e ficam fora da leitura de tela (`aria-hidden`).

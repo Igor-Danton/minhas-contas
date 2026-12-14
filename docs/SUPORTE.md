@@ -36,6 +36,24 @@ Em **Mais → Lembretes na agenda**, o app gera um arquivo com cada conta como e
 
 ⏳ A importação no aparelho da pessoa ainda não foi testada.
 
+## Ligar os recursos extras
+
+As telas **Dívidas e prestações**, **Relatórios** e **Metas** começam desligadas, para quem usa o app ver só o essencial.
+
+1. Abra **Mais → Ajustes** e procure **Recursos extras**.
+2. Ligue o interruptor desejado: **Dívidas e prestações**, **Relatórios** ou **Metas**.
+3. O item correspondente aparece em **Mais**.
+
+O que cada um faz:
+
+- **Dívidas e prestações**: lista parcelas do cartão, o consignado (parcela X de Y) e dívidas anotadas à mão. Calcula o peso das prestações sobre a renda bruta e avisa a partir de 30%.
+- **Relatórios**: gastos do mês por tipo, com comparação entre meses.
+- **Metas**: reserva de emergência e até 2 objetivos. Guardar dinheiro diminui o "Sobrou"; usar da reserva ou tirar da meta aumenta.
+
+Desligar um interruptor só **esconde** a tela e os avisos dela. Nenhum dado é apagado e a cópia de segurança leva tudo, mesmo com os recursos desligados. Ligar de novo traz tudo de volta.
+
+O botão **Usar sugestão**, em **Mais → Limites por categoria**, está sempre disponível e não depende de interruptor.
+
 ## Atualizações
 
 Cada push na `main` publica uma versão nova. No celular da pessoa aparece **"Nova versão disponível — tocar para atualizar"**. A atualização não toca nos dados. Para conferir a versão: **Mais → Sobre o app**.

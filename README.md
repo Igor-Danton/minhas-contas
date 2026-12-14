@@ -64,7 +64,8 @@ Se o repositório tiver outro nome, defina a variável `BASE_PATH` no build (ex.
 
 ## Documentação
 
-- [Arquitetura](docs/ARQUITETURA.md): camadas, modelo de dados, regras de dinheiro e do cartão, migrações.
+- [Arquitetura](docs/ARQUITETURA.md): camadas, modelo de dados (esquema v2), regras de dinheiro, cartão, dívidas, metas e migrações.
+- [Guia do usuário](docs/GUIA-DO-USUARIO.md) e [guia de suporte](docs/SUPORTE.md), incluindo como ligar os recursos extras.
 - [Design system](docs/DESIGN-SYSTEM.md): tokens, paleta, tipografia, componentes.
 - [Checklist de acessibilidade](docs/CHECKLIST-A11Y.md): contrastes medidos e o que foi verificado.
 - [Roteiro de teste com a pessoa](docs/ROTEIRO-TESTE.md).

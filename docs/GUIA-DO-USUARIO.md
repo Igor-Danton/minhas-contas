@@ -46,6 +46,26 @@ O quadro azul no Início mostra **quanto sobrou este mês**. Embaixo, quanto ain
 
 Assim, se o celular quebrar ou for trocado, nada se perde.
 
+## Recursos extras (Dívidas, Relatórios e Metas)
+
+Eles começam desligados para o app ficar simples. Para ligar: **Mais → Ajustes → Recursos extras** e toque no interruptor que quiser. Desligar só esconde a tela; nada é apagado.
+
+### Dívidas e prestações
+
+**Mais → Dívidas e prestações** junta num lugar só as parcelas do cartão, o desconto do consignado e as dívidas que você anotar (como um crediário). Toque em **Cadastrar dívida** e informe o nome, o valor da parcela, o dia do vencimento e em qual parcela você está (por exemplo, "4 de 10"). O app mostra quanto da sua renda bruta (o valor antes dos descontos, como aparece no extrato do INSS) as prestações ocupam. Se passar de 30%, aparece um aviso. Se você ainda não cadastrou a renda, ele pede para cadastrar. Com duas ou mais dívidas anotadas, o app sugere por qual começar a quitar.
+
+### Relatórios
+
+**Mais → Relatórios** mostra, mês a mês, para onde foi o dinheiro, por tipo de gasto. Cada gasto conta no mês em que a compra foi feita, pelo valor inteiro, igual à aba **Gastos**.
+
+### Limites sugeridos
+
+Em **Mais → Limites por categoria**, toque em **Usar sugestão**. O app propõe um limite para cada tipo de gasto com base na sua renda e deixa uma parte livre. Nada muda até você tocar em **Sim, usar sugestão**. Se não gostar, toque em **Desfazer**.
+
+### Metas
+
+**Mais → Metas** tem a **Reserva de emergência** (o app sugere guardar o equivalente a 3 meses de gastos) e até 2 objetivos, como "Viagem". Toque em **Guardei dinheiro** quando separar um valor: ele sai do "Sobrou deste mês". Toque em **Usei da reserva** ou **Tirei da meta** quando precisar do dinheiro de volta: ele volta para o "Sobrou". Se apagar um objetivo que tem dinheiro, o valor volta para o "Sobrou" deste mês.
+
 ## Letra maior ou cores mais fortes
 
 **Mais → Ajustes**: tamanho da letra, tema escuro, alto contraste e leitura dos avisos em voz alta.
