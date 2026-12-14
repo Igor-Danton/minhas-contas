@@ -11,7 +11,7 @@ import { buildDemoSnapshot } from '../../src/demo/seed';
 import { bill, card, emptySnapshot, tx } from './fixtures';
 
 import { COLLECTIONS } from '../../src/data/schema';
-import type { Snapshot } from '../../src/domain/types';
+import { DEFAULT_SETTINGS, type Snapshot } from '../../src/domain/types';
 
 /** IndexedDB returns items ordered by key; identical data means same items, in any order. */
 function normalized(snapshot: Snapshot): Snapshot {
@@ -19,6 +19,16 @@ function normalized(snapshot: Snapshot): Snapshot {
   for (const c of COLLECTIONS)
     (copy[c] as { id: string }[]).sort((a, b) => a.id.localeCompare(b.id));
   return copy;
+}
+
+/** A snapshot as the v1 app stored it: no goals, no feature switches. */
+function v1Snapshot(overrides: Partial<Snapshot> = {}): Snapshot {
+  const snapshot: Partial<Snapshot> = { ...emptySnapshot(overrides), schemaVersion: 1 };
+  delete snapshot.goals;
+  delete snapshot.goalMovements;
+  const settings: Partial<Snapshot['settings']> = { ...snapshot.settings };
+  delete settings.features;
+  return { ...snapshot, settings } as Snapshot;
 }
 
 let dbCounter = 0;
@@ -40,6 +50,53 @@ describe('IndexedDB repository', () => {
     await repo.put('transactions', { ...item, amountCents: 6000 });
     const loaded = await repo.load();
     expect(loaded?.transactions).toEqual([{ ...item, amountCents: 6000 }]);
+  });
+});
+
+describe('goals persistence', () => {
+  it('round-trips goals through IndexedDB and backup', async () => {
+    const goal = { id: 'g1', name: 'Reserva', kind: 'reserve' as const, targetCents: 600000 };
+    const movements = [
+      { id: 'm1', goalId: 'g1', amountCents: 50000, date: '2026-03-01' },
+      { id: 'm2', goalId: 'g1', amountCents: -10000, date: '2026-03-05' },
+    ];
+    const snapshot = emptySnapshot({ goals: [goal], goalMovements: movements });
+    const repo = freshDb();
+    await repo.replaceAll(snapshot);
+    const loaded = await repo.load();
+    expect(loaded && normalized(loaded)).toEqual(normalized(snapshot));
+
+    const parsed = parseBackup(serializeBackup(createBackup(snapshot, '2.0.0', new Date())));
+    expect(parsed.ok && parsed.summary.goals).toBe(1);
+    expect(parsed.ok && parsed.snapshot.goalMovements).toEqual(movements);
+  });
+
+  it('adds the goal stores when upgrading an existing v1 database', async () => {
+    const name = `test-db-${++dbCounter}`;
+    await new Promise<void>((resolve, reject) => {
+      const request = indexedDB.open(name, 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        db.createObjectStore('meta', { keyPath: 'key' });
+        for (const c of [
+          'categories',
+          'bills',
+          'billOccurrences',
+          'incomes',
+          'transactions',
+          'cards',
+        ])
+          db.createObjectStore(c, { keyPath: 'id' });
+      };
+      request.onsuccess = () => {
+        request.result.close();
+        resolve();
+      };
+      request.onerror = () => reject(request.error);
+    });
+    const repo = new IdbRepository(name);
+    await repo.replaceAll(emptySnapshot());
+    expect((await repo.load())?.goals).toEqual([]);
   });
 });
 
@@ -93,6 +150,19 @@ describe('backup ida e volta (critério 3.5)', () => {
     );
   });
 
+  it('mentions goals in the summary only when there are some', () => {
+    const goal = { id: 'g1', name: 'Viagem', kind: 'objective' as const, targetCents: 100 };
+    const describe1 = (goals: Snapshot['goals']) => {
+      const parsed = parseBackup(
+        serializeBackup(createBackup(emptySnapshot({ goals }), '2.0.0', new Date())),
+      );
+      return parsed.ok && describeSummary(parsed.summary);
+    };
+    expect(describe1([goal])).toMatch(/, 1 meta$/);
+    expect(describe1([goal, { ...goal, id: 'g2' }])).toMatch(/, 2 metas$/);
+    expect(describe1([])).not.toContain('meta');
+  });
+
   it('rejects files that are not a backup, with a clear message', () => {
     expect(parseBackup('not json')).toMatchObject({ ok: false });
     expect(parseBackup('{"app":"other"}')).toMatchObject({
@@ -114,7 +184,7 @@ describe('migrations', () => {
       }),
       2: (d: Record<string, unknown>) => ({ ...d, note: 'v3' }),
     };
-    const v1 = { ...initialSnapshot(), cards: [card()] };
+    const v1 = { ...initialSnapshot(), schemaVersion: 1, cards: [card()] };
     const migrated = migrateSnapshot(v1, steps, 3) as unknown as Record<string, unknown>;
     expect(migrated.schemaVersion).toBe(3);
     expect(migrated.note).toBe('v3');
@@ -123,11 +193,61 @@ describe('migrations', () => {
   });
 
   it('never loses data when a step is missing: it fails loudly instead', () => {
-    expect(() => migrateSnapshot({ ...initialSnapshot() }, {}, 2)).toThrow(/Falta a migração/);
+    expect(() => migrateSnapshot({ ...initialSnapshot(), schemaVersion: 1 }, {}, 2)).toThrow(
+      /Falta a migração/,
+    );
   });
 
   it('refuses data from a newer app version', () => {
     expect(() => migrateSnapshot({ ...initialSnapshot(), schemaVersion: 99 })).toThrow(
+      NewerDataError,
+    );
+  });
+
+  it('migrates v1 data to v2 with features off and empty goals', () => {
+    const v1 = v1Snapshot({
+      bills: [bill({ name: 'Luz', amountCents: 100, dueDay: 1 })],
+      transactions: [tx({ amountCents: 1, date: '2026-01-01' })],
+    });
+    const migrated = migrateSnapshot(v1);
+    expect(migrated.schemaVersion).toBe(2);
+    expect(migrated.goals).toEqual([]);
+    expect(migrated.goalMovements).toEqual([]);
+    expect(migrated.settings.features).toEqual({ debts: false, reports: false, goals: false });
+    expect(migrated.bills).toEqual(v1.bills);
+    expect(migrated.transactions).toEqual(v1.transactions);
+  });
+
+  it('restores a v1 backup file into the v2 app', () => {
+    const file = JSON.stringify({
+      app: 'minhas-contas',
+      appVersion: '1.0.0',
+      exportedAt: '2026-03-15T12:00:00.000Z',
+      schemaVersion: 1,
+      data: v1Snapshot(),
+    });
+    const parsed = parseBackup(file);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.snapshot.schemaVersion).toBe(2);
+    expect(parsed.snapshot.goals).toEqual([]);
+    expect(parsed.snapshot.goalMovements).toEqual([]);
+    expect(parsed.snapshot.settings.features).toEqual({
+      debts: false,
+      reports: false,
+      goals: false,
+    });
+  });
+
+  it('gives each new snapshot its own feature switches', () => {
+    const first = initialSnapshot();
+    first.settings.features.debts = true;
+    expect(initialSnapshot().settings.features.debts).toBe(false);
+    expect(DEFAULT_SETTINGS.features.debts).toBe(false);
+  });
+
+  it('refuses data newer than v2', () => {
+    expect(() => migrateSnapshot({ ...initialSnapshot(), schemaVersion: 3 })).toThrow(
       NewerDataError,
     );
   });

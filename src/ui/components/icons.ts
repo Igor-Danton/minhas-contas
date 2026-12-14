@@ -173,6 +173,14 @@ export const ICONS = {
   ],
   key: ['M14 10 4 20v1h3v-2h2v-2h2l1.5-1.5', circle(16.5, 7.5, 5), 'M17.5 6.5h.01'],
   coins: [circle(9, 9, 6), 'M18.1 10.4a6 6 0 1 1-7.7 7.7', 'M7 6h2v6'],
+  chart: ['M4 20V4', 'M4 20h16', 'M8 20v-6', 'M12 20V9', 'M16 20v-9'],
+  piggy: [
+    'M19 11c0-3.3-3.1-6-7-6S5 7.7 5 11c0 1.9 1 3.5 2.5 4.6V19h3v-1.5h3V19h3v-3.4c1.5-1.1 2.5-2.7 2.5-4.6z',
+    'M19 10h2v3h-2',
+    'M9 9h.01',
+    'M10 5.5V4',
+  ],
+  installments: ['M5 4h14', 'M5 9h14', 'M5 14h9', 'M5 19h6', 'M17 14v6', 'M14 17h6'],
 } as const;
 
 export type IconName = keyof typeof ICONS;

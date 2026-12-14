@@ -15,13 +15,15 @@ export const nextId = () => `id-${++counter}`;
 export function emptySnapshot(overrides: Partial<Snapshot> = {}): Snapshot {
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
-    settings: { ...DEFAULT_SETTINGS },
+    settings: { ...DEFAULT_SETTINGS, features: { ...DEFAULT_SETTINGS.features } },
     categories: DEFAULT_CATEGORIES.map((c) => ({ ...c })),
     bills: [],
     billOccurrences: [],
     incomes: [],
     transactions: [],
     cards: [],
+    goals: [],
+    goalMovements: [],
     ...overrides,
   };
 }

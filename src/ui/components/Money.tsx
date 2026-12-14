@@ -1,4 +1,4 @@
-import { formatBRL, type Cents } from '../../domain/money';
+import { formatBRL, HIDDEN_MONEY, type Cents } from '../../domain/money';
 import { settings } from '../../state/store';
 
 interface Props {
@@ -14,7 +14,7 @@ export function Money({ cents, signed, class: className = '' }: Props) {
   if (settings.value.hideValues) {
     return (
       <span class={classes} aria-label="valor escondido">
-        R$ •••••
+        {HIDDEN_MONEY}
       </span>
     );
   }

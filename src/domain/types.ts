@@ -29,6 +29,10 @@ export interface Bill {
   active: boolean;
   /** First month the bill exists. */
   startMonth: YearMonth;
+  /** Manual debt: `first` is the installment number paid in `startMonth`. */
+  installments?: { total: number; first: number };
+  creditor?: string;
+  interestMonthlyPct?: number;
   deletedAt?: string;
 }
 
@@ -49,6 +53,8 @@ export interface Deduction {
   amountCents: Cents;
   /** Last month the deduction applies (inclusive). Empty = no end. */
   untilMonth?: YearMonth;
+  /** With `untilMonth`, gives "Parcela X de Y". */
+  totalInstallments?: number;
 }
 
 /** Recurring income: aposentadoria/pensão, 13º, aluguel recebido. */
@@ -104,6 +110,13 @@ export interface Card {
 export type FontSize = 'normal' | 'large' | 'xlarge';
 export type Theme = 'light' | 'dark' | 'system';
 
+/** Optional V2 areas. Off means hidden and silent, never deleted. */
+export interface Features {
+  debts: boolean;
+  reports: boolean;
+  goals: boolean;
+}
+
 export interface Settings {
   fontSize: FontSize;
   highContrast: boolean;
@@ -116,6 +129,25 @@ export interface Settings {
   tutorialDone: boolean;
   /** Bills fingerprint last exported to the phone calendar. */
   calendarExportHash?: string;
+  features: Features;
+}
+
+export interface Goal {
+  id: Id;
+  name: string;
+  kind: 'reserve' | 'objective';
+  targetCents: Cents;
+  dueMonth?: YearMonth;
+  deletedAt?: string;
+}
+
+export interface GoalMovement {
+  id: Id;
+  goalId: Id;
+  /** Positive = guardei, negative = usei. */
+  amountCents: Cents;
+  date: ISODate;
+  deletedAt?: string;
 }
 
 export interface Snapshot {
@@ -127,6 +159,8 @@ export interface Snapshot {
   incomes: Income[];
   transactions: Transaction[];
   cards: Card[];
+  goals: Goal[];
+  goalMovements: GoalMovement[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -136,6 +170,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hideValues: false,
   speech: false,
   tutorialDone: false,
+  features: { debts: false, reports: false, goals: false },
 };
 
 export const alive = <T extends { deletedAt?: string }>(item: T): boolean => !item.deletedAt;

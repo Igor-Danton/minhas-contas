@@ -1,6 +1,6 @@
 import { signal } from '@preact/signals';
 import type { BillView } from '../../domain/bills';
-import type { Bill, Card, Income, Transaction } from '../../domain/types';
+import type { Bill, Card, Id, Income, Transaction } from '../../domain/types';
 
 export type SheetState =
   | { kind: 'expense'; tx?: Transaction }
@@ -8,6 +8,9 @@ export type SheetState =
   | { kind: 'pay' }
   | { kind: 'payBill'; view: BillView }
   | { kind: 'bill'; bill?: Bill }
+  | { kind: 'debt'; billId?: Id }
+  | { kind: 'goal'; goalId?: Id }
+  | { kind: 'goal-move'; goalId: Id; direction: 'in' | 'out' }
   | { kind: 'card'; card?: Card }
   | { kind: 'incomeForm'; income?: Income }
   | {

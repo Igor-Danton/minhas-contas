@@ -16,13 +16,17 @@ interface AppDB extends DBSchema {
   incomes: { key: string; value: Snapshot['incomes'][number] };
   transactions: { key: string; value: Snapshot['transactions'][number] };
   cards: { key: string; value: Snapshot['cards'][number] };
+  goals: { key: string; value: Snapshot['goals'][number] };
+  goalMovements: { key: string; value: Snapshot['goalMovements'][number] };
 }
 
 /**
  * IndexedDB structure version. Separate from the data schemaVersion: this one only
  * changes when stores or indexes are added. Upgrades only ever add, never delete.
  */
-const DB_STRUCTURE_VERSION = 1;
+const DB_STRUCTURE_VERSION = 2;
+
+const V1_COLLECTIONS = COLLECTIONS.filter((c) => c !== 'goals' && c !== 'goalMovements');
 
 export class IdbRepository implements Repository {
   private dbPromise: Promise<IDBPDatabase<AppDB>>;
@@ -32,7 +36,12 @@ export class IdbRepository implements Repository {
       upgrade(db, oldVersion) {
         if (oldVersion < 1) {
           db.createObjectStore('meta', { keyPath: 'key' });
-          for (const collection of COLLECTIONS) db.createObjectStore(collection, { keyPath: 'id' });
+          for (const collection of V1_COLLECTIONS)
+            db.createObjectStore(collection, { keyPath: 'id' });
+        }
+        if (oldVersion < 2) {
+          db.createObjectStore('goals', { keyPath: 'id' });
+          db.createObjectStore('goalMovements', { keyPath: 'id' });
         }
       },
     });
@@ -44,9 +53,8 @@ export class IdbRepository implements Repository {
     const version = await tx.objectStore('meta').get('schemaVersion');
     if (!version) return null;
     const settings = await tx.objectStore('meta').get('settings');
-    const [categories, bills, billOccurrences, incomes, transactions, cards] = await Promise.all(
-      COLLECTIONS.map((c) => tx.objectStore(c).getAll()),
-    );
+    const [categories, bills, billOccurrences, incomes, transactions, cards, goals, goalMovements] =
+      await Promise.all(COLLECTIONS.map((c) => tx.objectStore(c).getAll()));
     await tx.done;
     return {
       schemaVersion: version.value as number,
@@ -57,6 +65,8 @@ export class IdbRepository implements Repository {
       incomes: incomes as Snapshot['incomes'],
       transactions: transactions as Snapshot['transactions'],
       cards: cards as Snapshot['cards'],
+      goals: goals as Snapshot['goals'],
+      goalMovements: goalMovements as Snapshot['goalMovements'],
     };
   }
 

@@ -18,6 +18,7 @@ export interface BackupSummary {
   bills: number;
   cards: number;
   incomes: number;
+  goals: number;
   exportedAt: string;
   appVersion: string;
 }
@@ -60,6 +61,7 @@ export function summarize(
     bills: snapshot.bills.filter((b) => !b.deletedAt).length,
     cards: snapshot.cards.filter((c) => !c.deletedAt).length,
     incomes: snapshot.incomes.filter((i) => !i.deletedAt).length,
+    goals: snapshot.goals.filter((g) => !g.deletedAt).length,
     ...meta,
   };
 }
@@ -67,12 +69,14 @@ export function summarize(
 /** "142 lançamentos, 18 contas, 1 cartão" */
 export function describeSummary(summary: BackupSummary): string {
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-  return [
+  const parts = [
     plural(summary.transactions, 'lançamento', 'lançamentos'),
     plural(summary.bills, 'conta', 'contas'),
     plural(summary.cards, 'cartão', 'cartões'),
     plural(summary.incomes, 'renda fixa', 'rendas fixas'),
-  ].join(', ');
+  ];
+  if (summary.goals > 0) parts.push(plural(summary.goals, 'meta', 'metas'));
+  return parts.join(', ');
 }
 
 export function parseBackup(text: string): ParsedBackup {

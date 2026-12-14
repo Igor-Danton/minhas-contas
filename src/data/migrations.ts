@@ -4,13 +4,21 @@ import { CURRENT_SCHEMA_VERSION, isObject } from './schema';
 /**
  * migrations[n] turns data of version n into version n + 1. Pure functions over plain data,
  * used both when IndexedDB opens with older data and when an old backup is restored.
- *
- * Example for a future v2:
- *   2 - 1 = index 1:  1: (data) => ({ ...data, cards: data.cards.map((c) => ({ ...c, color: 'azul' })) })
  */
 export type Migration = (data: Record<string, unknown>) => Record<string, unknown>;
 
-export const migrations: Record<number, Migration> = {};
+export const migrations: Record<number, Migration> = {
+  // v1 -> v2: goals, and the V2 feature switches (all off).
+  1: (data) => ({
+    ...data,
+    goals: [],
+    goalMovements: [],
+    settings: {
+      ...(data.settings as Record<string, unknown>),
+      features: { debts: false, reports: false, goals: false },
+    },
+  }),
+};
 
 export class NewerDataError extends Error {
   constructor(version: number) {

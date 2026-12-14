@@ -71,6 +71,9 @@ function isValidThousands(value: string): boolean {
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
 /** Display only: "R$ 1.234,56" (with a regular space). */
+/** What every amount shows when "Esconder valores" is on. */
+export const HIDDEN_MONEY = 'R$ •••••';
+
 export function formatBRL(cents: Cents): string {
   assertCents(cents);
   // Division happens only at display time; the result never feeds a calculation.

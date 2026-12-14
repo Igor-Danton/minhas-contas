@@ -7,13 +7,15 @@ import { CURRENT_SCHEMA_VERSION } from './schema';
 export function initialSnapshot(): Snapshot {
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
-    settings: { ...DEFAULT_SETTINGS },
+    settings: { ...DEFAULT_SETTINGS, features: { ...DEFAULT_SETTINGS.features } },
     categories: DEFAULT_CATEGORIES.map((c) => ({ ...c })),
     bills: [],
     billOccurrences: [],
     incomes: [],
     transactions: [],
     cards: [],
+    goals: [],
+    goalMovements: [],
   };
 }
 
@@ -35,5 +37,12 @@ export async function loadData(repo: Repository): Promise<Snapshot> {
 
 /** Settings added in newer versions get their default value. */
 export function withDefaults(snapshot: Snapshot): Snapshot {
-  return { ...snapshot, settings: { ...DEFAULT_SETTINGS, ...snapshot.settings } };
+  return {
+    ...snapshot,
+    settings: {
+      ...DEFAULT_SETTINGS,
+      ...snapshot.settings,
+      features: { ...DEFAULT_SETTINGS.features, ...snapshot.settings?.features },
+    },
+  };
 }
