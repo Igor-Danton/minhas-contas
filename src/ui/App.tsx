@@ -1,4 +1,5 @@
 import { useEffect } from 'preact/hooks';
+import type { Features } from '../domain/types';
 import { exitViewMode, loadError, ready, settings, unlocked, viewMode } from '../state/store';
 import { Icon } from './components/Icon';
 import { Toast } from './components/Toast';
@@ -7,6 +8,9 @@ import { About } from './screens/About';
 import { Backup } from './screens/Backup';
 import { Bills } from './screens/Bills';
 import { Cards } from './screens/Cards';
+import { Debts } from './screens/Debts';
+import { Reports } from './screens/Reports';
+import { Goals } from './screens/Goals';
 import { Home } from './screens/Home';
 import { HowTo } from './screens/HowTo';
 import { IncomeScreen } from './screens/Income';
@@ -31,6 +35,9 @@ const SCREENS: Record<string, () => preact.JSX.Element> = {
   '/mais/copia': Backup,
   '/mais/renda': IncomeScreen,
   '/mais/limites': Limits,
+  '/mais/dividas': Debts,
+  '/mais/relatorios': Reports,
+  '/mais/metas': Goals,
   '/mais/lembretes': Reminders,
   '/mais/ajustes': SettingsScreen,
   '/mais/como-usar': HowTo,
@@ -38,6 +45,19 @@ const SCREENS: Record<string, () => preact.JSX.Element> = {
   '/mais/sobre': About,
   '/mais/suporte': Support,
 };
+
+/** V2 screens open only while their switch is on, even when reached by address or "Voltar". */
+const FEATURE_ROUTES: Readonly<Record<string, keyof Features>> = {
+  '/mais/dividas': 'debts',
+  '/mais/relatorios': 'reports',
+  '/mais/metas': 'goals',
+};
+
+function screenFor(path: string): () => preact.JSX.Element {
+  const feature = FEATURE_ROUTES[path];
+  if (feature && !settings.value.features[feature]) return More;
+  return SCREENS[path] ?? Home;
+}
 
 function useAppearance() {
   const s = settings.value;
@@ -101,7 +121,7 @@ function AppBody() {
   if (!unlocked.value && !viewMode.value) return <PinLock />;
   if (!settings.value.tutorialDone) return <Tutorial firstRun />;
 
-  const Screen = SCREENS[route.value] ?? Home;
+  const Screen = screenFor(route.value);
   return (
     <>
       {viewMode.value && (

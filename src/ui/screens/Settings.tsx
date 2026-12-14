@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { FontSize, Theme } from '../../domain/types';
 import { hashPin, isValidPin, newSalt } from '../../platform/pin';
 import { canSpeak, speak } from '../../platform/speech';
-import { settings, showToast, updateSettings } from '../../state/store';
+import { setFeature, settings, showToast, updateSettings } from '../../state/store';
 import { Choices } from '../components/Choices';
 import { ScreenHead } from '../components/ScreenHead';
 import { Toggle } from '../components/Toggle';
@@ -77,6 +77,28 @@ export function SettingsScreen() {
       <button type="button" class="btn btn-block" onClick={() => navigate('/mais/limites')}>
         Limites por categoria
       </button>
+
+      <section class="stack" aria-labelledby="extras-title">
+        <h2 id="extras-title">Recursos extras</h2>
+        <Toggle
+          label="Dívidas e prestações"
+          hint="Mostra parcelas, consignado e quanto da aposentadoria elas ocupam."
+          checked={s.features.debts}
+          onChange={(on) => setFeature('debts', on)}
+        />
+        <Toggle
+          label="Relatórios"
+          hint="Mostra para onde foi o dinheiro em cada mês."
+          checked={s.features.reports}
+          onChange={(on) => setFeature('reports', on)}
+        />
+        <Toggle
+          label="Metas"
+          hint="Ajuda a guardar dinheiro para uma reserva ou um objetivo."
+          checked={s.features.goals}
+          onChange={(on) => setFeature('goals', on)}
+        />
+      </section>
 
       <section class="card stack" aria-labelledby="pin-title">
         <h2 id="pin-title">Senha para abrir o app</h2>

@@ -8,11 +8,20 @@ import {
   type YearMonth,
 } from '../domain/dates';
 import { dueIncomeTransactions } from '../domain/incomes';
-import type { Bill, BillOccurrence, Card, Income, Snapshot, Transaction } from '../domain/types';
+import type {
+  Bill,
+  BillOccurrence,
+  Card,
+  Goal,
+  GoalMovement,
+  Income,
+  Snapshot,
+  Transaction,
+} from '../domain/types';
 
 /**
  * Demo mode: a fictitious retired person ("Dona Lurdes") with INSS pension, consignado,
- * one card with installments and the usual house bills. Deterministic for a given date.
+ * one card with installments, a crediário, a reserve goal and the usual house bills. Deterministic for a given date.
  */
 export function buildDemoSnapshot(now: Date = new Date()): Snapshot {
   let n = 0;
@@ -24,6 +33,7 @@ export function buildDemoSnapshot(now: Date = new Date()): Snapshot {
 
   const snapshot = initialSnapshot();
   snapshot.settings.tutorialDone = true;
+  snapshot.settings.features = { debts: true, reports: true, goals: true };
   const limit = (categoryId: string, cents: number) => {
     const category = snapshot.categories.find((c) => c.id === categoryId);
     if (category) category.monthlyLimitCents = cents;
@@ -40,7 +50,12 @@ export function buildDemoSnapshot(now: Date = new Date()): Snapshot {
       grossCents: 280000,
       payDay: 5,
       deductions: [
-        { name: 'Empréstimo consignado', amountCents: 42000, untilMonth: addMonths(month, 20) },
+        {
+          name: 'Empréstimo consignado',
+          amountCents: 42000,
+          untilMonth: addMonths(month, 20),
+          totalInstallments: 84,
+        },
       ],
       categoryId: 'aposentadoria',
       startMonth: start,
@@ -129,6 +144,18 @@ export function buildDemoSnapshot(now: Date = new Date()): Snapshot {
       active: true,
       startMonth: start,
     },
+    {
+      id: id(),
+      name: 'Crediário da sala',
+      amountCents: 18000,
+      dueDay: 18,
+      categoryId: 'casa',
+      kind: 'fixed',
+      active: true,
+      startMonth: month,
+      installments: { total: 10, first: 4 },
+      creditor: 'Loja Casa Bela',
+    },
   ];
 
   const transactions: Transaction[] = [];
@@ -183,6 +210,7 @@ export function buildDemoSnapshot(now: Date = new Date()): Snapshot {
     const m = addMonths(start, i);
     const isCurrent = m === month;
     bills.forEach((bill, index) => {
+      if (bill.installments) return; // the crediário starts this month and is still open
       if (isCurrent && index > 2) return; // the rest of this month is still open
       pay(
         bill,
@@ -216,5 +244,35 @@ export function buildDemoSnapshot(now: Date = new Date()): Snapshot {
 
   transactions.push(...dueIncomeTransactions(incomes, transactions, today, id, createdAt));
 
-  return { ...snapshot, incomes, cards: [card], bills, billOccurrences: occurrences, transactions };
+  const reserve: Goal = {
+    id: 'reserve',
+    kind: 'reserve',
+    name: 'Reserva de emergência',
+    targetCents: 600000,
+  };
+  const goalMovements: GoalMovement[] = [
+    {
+      id: id(),
+      goalId: reserve.id,
+      amountCents: 50000,
+      date: dateInMonth(addMonths(month, -2), 10),
+    },
+    {
+      id: id(),
+      goalId: reserve.id,
+      amountCents: 30000,
+      date: dateInMonth(addMonths(month, -1), 10),
+    },
+  ];
+
+  return {
+    ...snapshot,
+    incomes,
+    cards: [card],
+    bills,
+    billOccurrences: occurrences,
+    transactions,
+    goals: [reserve],
+    goalMovements,
+  };
 }
