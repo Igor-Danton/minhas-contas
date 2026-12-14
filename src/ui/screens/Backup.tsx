@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import {
+  BACKUP_EVERY_DAYS,
   backupFileName,
   createBackup,
   describeSummary,
@@ -8,7 +9,7 @@ import {
   type BackupSummary,
 } from '../../data/backup';
 import { transactionsToCsv } from '../../data/csv';
-import { formatDateBR } from '../../domain/dates';
+import { diffDays, formatDateBR, type ISODate } from '../../domain/dates';
 import type { Snapshot } from '../../domain/types';
 import { download, shareOrDownload } from '../../platform/share';
 import {
@@ -16,6 +17,7 @@ import {
   settings,
   showToast,
   snapshot,
+  today,
   updateSettings,
   viewMode,
 } from '../../state/store';
@@ -24,12 +26,23 @@ import { confirmAction } from '../sheets/state';
 import { APP_VERSION } from '../version';
 import { Icon } from '../components/Icon';
 
+/** How long ago, in everyday words, and whether it is time for a new one. */
+function backupAge(lastDate: ISODate | null, now: ISODate): string {
+  if (!lastDate) return 'Faça a primeira agora: leva menos de um minuto.';
+  const days = diffDays(lastDate, now);
+  const ago = days <= 0 ? 'Feita hoje' : days === 1 ? 'Feita ontem' : `Feita há ${days} dias`;
+  return days >= BACKUP_EVERY_DAYS
+    ? `${ago}. Está na hora de mandar outra.`
+    : `${ago}. Está em dia.`;
+}
+
 export function Backup() {
   const [pending, setPending] = useState<{ snapshot: Snapshot; summary: BackupSummary } | null>(
     null,
   );
   const [error, setError] = useState<string | null>(null);
-  const last = settings.value.lastBackupAt;
+  const lastDate = settings.value.lastBackupAt?.slice(0, 10) ?? null;
+  const due = !lastDate || diffDays(lastDate, today.value) >= BACKUP_EVERY_DAYS;
 
   const send = async () => {
     const now = new Date();
@@ -79,16 +92,24 @@ export function Backup() {
         back="/mais"
         help="A cópia guarda todos os seus dados num arquivo. Mande para alguém de confiança: se o celular quebrar ou for trocado, nada se perde."
       />
+      <section
+        class={`backup-status backup-status-${due ? 'due' : 'ok'}`}
+        aria-labelledby="last-backup-title"
+      >
+        <Icon name={due ? 'alert' : 'checkCircle'} />
+        <div>
+          <h2 id="last-backup-title" class="backup-status-label">
+            Última cópia
+          </h2>
+          <p class="backup-status-date">{lastDate ? formatDateBR(lastDate) : 'Nenhuma ainda'}</p>
+          <p>{backupAge(lastDate, today.value)}</p>
+        </div>
+      </section>
       <section class="section">
         <button type="button" class="btn btn-primary btn-block btn-lg" onClick={send}>
           <Icon name="share" /> Enviar cópia de segurança
         </button>
-        <p class="muted">
-          {last
-            ? `Última cópia: ${formatDateBR(last.slice(0, 10))}.`
-            : 'Você ainda não fez nenhuma cópia.'}{' '}
-          Escolha o WhatsApp e mande para a pessoa que te ajuda com o app.
-        </p>
+        <p class="muted">Escolha o WhatsApp e mande para a pessoa que te ajuda com o app.</p>
       </section>
 
       <section class="section" aria-labelledby="restore-title">

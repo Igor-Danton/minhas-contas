@@ -634,6 +634,37 @@ button.bill-main {
   white-space: nowrap;
 }
 
+/* ================= Backup status: the date is what matters ================= */
+.backup-status {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-4);
+  border-radius: var(--radius-row);
+}
+.backup-status > .icon {
+  flex: none;
+  margin-top: var(--space-1);
+}
+.backup-status-ok {
+  background: var(--color-ok-bg);
+  color: var(--color-ok-text);
+  border: var(--border-control) solid var(--color-ok-text);
+}
+.backup-status-due {
+  background: var(--color-warn-bg);
+  color: var(--color-warn-text);
+  border-left: var(--border-accent) solid var(--color-warn-text);
+}
+.backup-status-label {
+  font-size: var(--text-md);
+}
+.backup-status-date {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
 /* ================= Alerts =================
    Three tones that differ in shape, not only in color: danger has a full thick border,
    attention is a highlighter strip with a bar on the left, information has a dashed border. */
@@ -901,21 +932,54 @@ button.bill-main {
   font-weight: var(--weight-regular);
   font-size: var(--text-sm);
 }
+/* A switch that looks like one, with the state written under it: the word is the state, never
+   the action. On, the knob moves right, fills and shows a check. */
 .toggle .state {
   flex: none;
-  min-width: 6.5rem;
-  padding: var(--space-1) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 5.5rem;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-muted);
+}
+.switch {
+  display: flex;
+  width: 3.5rem;
+  height: 2rem;
+  padding: 2px;
   border-radius: var(--radius-pill);
   border: var(--border-control) solid var(--color-border-strong);
-  color: var(--color-text-muted);
-  text-align: center;
-  font-size: var(--text-sm);
-  white-space: nowrap;
+  background: var(--color-surface-sunken);
+  transition: background-color var(--duration-base) var(--ease-out);
+}
+.knob {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.knob .icon {
+  width: 1rem;
+  height: 1rem;
 }
 .toggle[aria-checked='true'] .state {
+  color: var(--color-ok-text);
+}
+.toggle[aria-checked='true'] .switch {
   background: var(--color-secondary);
   border-color: var(--color-secondary);
-  color: var(--color-on-secondary);
+}
+.toggle[aria-checked='true'] .knob {
+  transform: translateX(1.5rem);
+  background: var(--color-on-secondary);
+  color: var(--color-secondary);
 }
 
 details.more {

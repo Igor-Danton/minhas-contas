@@ -6,7 +6,6 @@ import { setFeature, settings, showToast, updateSettings } from '../../state/sto
 import { Choices } from '../components/Choices';
 import { ScreenHead } from '../components/ScreenHead';
 import { Toggle } from '../components/Toggle';
-import { navigate } from '../router';
 import { confirmAction } from '../sheets/state';
 
 export function SettingsScreen() {
@@ -74,9 +73,6 @@ export function SettingsScreen() {
           }}
         />
       )}
-      <button type="button" class="btn btn-block" onClick={() => navigate('/mais/limites')}>
-        Limites por categoria
-      </button>
 
       <section class="stack" aria-labelledby="extras-title">
         <h2 id="extras-title">Recursos extras</h2>

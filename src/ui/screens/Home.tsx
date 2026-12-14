@@ -3,6 +3,7 @@ import { findCategory } from '../../domain/categories';
 import { diffDays, formatDateBR, formatWeekdayDateBR } from '../../domain/dates';
 import { formatBRL } from '../../domain/money';
 import { billsFingerprint } from '../../data/ics';
+import { BACKUP_EVERY_DAYS } from '../../data/backup';
 import { RULES } from '../../rules/rules.config';
 import {
   alerts,
@@ -20,8 +21,6 @@ import { Money } from '../components/Money';
 import { navigate } from '../router';
 import { openSheet } from '../sheets/state';
 import { dueText } from '../sheets/PaySheets';
-
-const BACKUP_EVERY_DAYS = 30;
 
 /** "segunda-feira, 14/12/2026" becomes "Segunda-feira, 14/12/2026". */
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

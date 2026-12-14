@@ -1,3 +1,5 @@
+import { Icon } from './Icon';
+
 interface Props {
   label: string;
   hint?: string;
@@ -18,7 +20,12 @@ export function Toggle({ label, hint, checked, onChange }: Props) {
         {label}
         {hint && <span class="toggle-hint">{hint}</span>}
       </span>
-      <span class="state">{checked ? 'Ligado' : 'Desligado'}</span>
+      <span class="state">
+        <span class="switch" aria-hidden="true">
+          <span class="knob">{checked && <Icon name="check" />}</span>
+        </span>
+        <span class="state-word">{checked ? 'Ligado' : 'Desligado'}</span>
+      </span>
     </button>
   );
 }
