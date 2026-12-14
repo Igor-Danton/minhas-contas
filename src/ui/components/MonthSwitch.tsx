@@ -1,4 +1,4 @@
-import { addMonths, formatMonthBR, type YearMonth } from '../../domain/dates';
+import { addMonths, formatMonthBR, monthName, type YearMonth } from '../../domain/dates';
 import { Icon } from './Icon';
 
 interface Props {
@@ -19,8 +19,10 @@ export function MonthSwitch({ month, onChange }: Props) {
       >
         <Icon name="chevronLeft" />
       </button>
+      {/* Two lines on purpose: the month in large type, the year under it. */}
       <span class="label" aria-live="polite">
-        {formatMonthBR(month)}
+        <span class="month-name">{monthName(month)}</span>{' '}
+        <span class="month-year">de {month.slice(0, 4)}</span>
       </span>
       <button
         type="button"

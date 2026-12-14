@@ -5,6 +5,7 @@ import { Money } from '../components/Money';
 import { ScreenHead } from '../components/ScreenHead';
 import { openSheet } from '../sheets/state';
 import { Icon } from '../components/Icon';
+import { EmptyState } from '../components/EmptyState';
 
 export function IncomeScreen() {
   const incomes = snapshot.value.incomes.filter((i) => !i.deletedAt);
@@ -24,10 +25,9 @@ export function IncomeScreen() {
         <Icon name="plus" /> Cadastrar renda
       </button>
       {incomes.length === 0 && (
-        <div class="card empty">
-          <p>Nenhuma renda cadastrada.</p>
-          <p class="muted">Comece pela aposentadoria ou pensão do INSS.</p>
-        </div>
+        <EmptyState icon="bank" title="Cadastre sua renda">
+          <p>Comece pela aposentadoria ou pensão do INSS, com o botão acima.</p>
+        </EmptyState>
       )}
       <ul class="list">
         {incomes.map((income) => {

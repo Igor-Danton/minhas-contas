@@ -1,8 +1,10 @@
 import { upcomingAndOverdue } from '../../domain/bills';
 import { findCategory } from '../../domain/categories';
-import { diffDays, formatDateBR, formatMonthBR, formatWeekdayDateBR } from '../../domain/dates';
+import { diffDays, formatDateBR, formatWeekdayDateBR } from '../../domain/dates';
 import { formatBRL } from '../../domain/money';
 import { billsFingerprint } from '../../data/ics';
+import { BACKUP_EVERY_DAYS } from '../../data/backup';
+import { RULES } from '../../rules/rules.config';
 import {
   alerts,
   settings,
@@ -12,14 +14,17 @@ import {
   updateSettings,
   viewMode,
 } from '../../state/store';
-import { AlertCard, UrgentBills } from '../components/AlertCard';
+import { AlertCard, SpeakButton } from '../components/AlertCard';
+import { BillRow } from '../components/BillRow';
 import { Icon } from '../components/Icon';
 import { Money } from '../components/Money';
 import { navigate } from '../router';
 import { openSheet } from '../sheets/state';
 import { dueText } from '../sheets/PaySheets';
+import { EmptyState } from '../components/EmptyState';
 
-const BACKUP_EVERY_DAYS = 30;
+/** "segunda-feira, 14/12/2026" becomes "Segunda-feira, 14/12/2026". */
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export function Home() {
   const s = snapshot.value;
@@ -27,7 +32,14 @@ export function Home() {
   const hide = settings.value.hideValues;
   const urgent = alerts.value.filter((a) => a.rule === 'billDue');
   const others = alerts.value.filter((a) => a.rule !== 'billDue');
-  const upcoming = upcomingAndOverdue(s, today.value, 7).filter((v) => v.status !== 'overdue');
+  // Bill alerts carry "<kind>:<billId>:<month>" ids; the rows below use the same bills.
+  const urgentKeys = new Set(urgent.map((a) => a.id.slice(a.id.indexOf(':') + 1)));
+  const dueNow = upcomingAndOverdue(s, today.value, RULES.billDue.daysAhead).filter((v) =>
+    urgentKeys.has(`${v.bill.id}:${v.month}`),
+  );
+  const upcoming = upcomingAndOverdue(s, today.value, 7).filter(
+    (v) => v.status !== 'overdue' && !urgentKeys.has(`${v.bill.id}:${v.month}`),
+  );
   const lastBackup = settings.value.lastBackupAt;
   const backupDue =
     !viewMode.value &&
@@ -36,95 +48,137 @@ export function Home() {
     !!settings.value.calendarExportHash &&
     settings.value.calendarExportHash !== billsFingerprint(s.bills);
   const hasAnything = s.transactions.length > 0 || s.bills.length > 0 || s.incomes.length > 0;
+  const showProjection = sum.bills.remainingCents > 0 || sum.pendingIncomeCents > 0;
 
   return (
     <main class="screen">
-      <header class="screen-head">
+      <header class="screen-head home-head">
         <h1 tabIndex={-1} data-autofocus>
           Olá!
         </h1>
-        <p>Hoje é {formatWeekdayDateBR(today.value)}.</p>
+        <button
+          type="button"
+          class="eye"
+          onClick={() => updateSettings({ hideValues: !hide })}
+          aria-pressed={hide}
+        >
+          <Icon name={hide ? 'eye' : 'eyeOff'} size={1.2} />
+          {hide ? 'Mostrar valores' : 'Ocultar valores'}
+        </button>
+        <p>{capitalize(formatWeekdayDateBR(today.value))}</p>
       </header>
 
-      {urgent.length > 0 && <UrgentBills items={urgent} />}
-
-      <section class="balance" aria-labelledby="left-label">
-        <div class="balance-top">
-          <span id="left-label" class="balance-label">
-            Sobrou este mês
-          </span>
-          <button
-            type="button"
-            class="eye"
-            onClick={() => updateSettings({ hideValues: !hide })}
-            aria-pressed={hide}
-          >
-            <Icon name={hide ? 'eye' : 'eyeOff'} />
-            {hide ? 'Mostrar' : 'Ocultar'}
-          </button>
-        </div>
-        <p class={`balance-value num ${sum.leftCents < 0 ? 'negative' : ''}`}>
-          <Money cents={sum.leftCents} />
-        </p>
-        <p class="balance-detail">
-          Entrou <Money cents={sum.incomeCents} /> e saiu <Money cents={sum.expenseCents} />
-          {sum.savedCents > 0 && (
-            <>
-              {' '}
-              e guardou <Money cents={sum.savedCents} />
-            </>
-          )}
-          {sum.savedCents < 0 && (
-            <>
-              {' '}
-              e tirou <Money cents={-sum.savedCents} /> das metas
-            </>
-          )}{' '}
-          em {formatMonthBR(sum.month)}.
-        </p>
-        {sum.bills.remainingCents > 0 || sum.pendingIncomeCents > 0 ? (
-          <p class="balance-detail">
-            Depois das contas que faltam, devem sobrar <Money cents={sum.projectedCents} />.
-          </p>
-        ) : null}
-      </section>
-
-      <section class="quick" aria-label="O que você quer anotar?">
-        <button type="button" class="quick-action" onClick={() => openSheet({ kind: 'expense' })}>
-          <span class="quick-icon">
-            <Icon name="spent" />
-          </span>
-          Gastei
-        </button>
-        <button type="button" class="quick-action" onClick={() => openSheet({ kind: 'income' })}>
-          <span class="quick-icon">
-            <Icon name="received" />
-          </span>
-          Recebi
-        </button>
-        <button type="button" class="quick-action" onClick={() => openSheet({ kind: 'pay' })}>
-          <span class="quick-icon">
-            <Icon name="checkCircle" />
-          </span>
-          Paguei uma conta
-        </button>
-      </section>
-
       {!hasAnything && !viewMode.value && (
-        <section class="card empty">
-          <h2>Comece por aqui</h2>
+        <EmptyState
+          icon="help"
+          title="Comece por aqui"
+          actions={
+            <>
+              <button type="button" class="btn btn-primary" onClick={() => navigate('/mais/renda')}>
+                Cadastrar minha renda
+              </button>
+              <button type="button" class="btn" onClick={() => navigate('/contas')}>
+                Cadastrar minhas contas
+              </button>
+            </>
+          }
+        >
           <p>
             Cadastre sua aposentadoria e as contas que chegam todo mês. Depois é só anotar os
             gastos.
           </p>
-          <button type="button" class="btn btn-primary" onClick={() => navigate('/mais/renda')}>
-            Cadastrar minha renda
-          </button>
-          <button type="button" class="btn" onClick={() => navigate('/contas')}>
-            Cadastrar minhas contas
-          </button>
+        </EmptyState>
+      )}
+
+      <section class="balance" aria-labelledby="left-label">
+        <h2 id="left-label" class="balance-label">
+          Sobrou este mês
+        </h2>
+        <p class={`balance-value num ${sum.leftCents < 0 ? 'negative' : ''}`}>
+          <Money cents={sum.leftCents} />
+        </p>
+        <dl class="balance-lines">
+          <div class="balance-line">
+            <dt>
+              <Icon name="received" size={1.2} /> Entrou
+            </dt>
+            <dd>
+              <Money cents={sum.incomeCents} signed="in" />
+            </dd>
+          </div>
+          <div class="balance-line">
+            <dt>
+              <Icon name="spent" size={1.2} /> Saiu
+            </dt>
+            <dd>
+              <Money cents={sum.expenseCents} signed="out" />
+            </dd>
+          </div>
+          {sum.savedCents > 0 && (
+            <div class="balance-line">
+              <dt>
+                <Icon name="piggy" size={1.2} /> Guardou
+              </dt>
+              <dd>
+                <Money cents={sum.savedCents} />
+              </dd>
+            </div>
+          )}
+          {sum.savedCents < 0 && (
+            <div class="balance-line">
+              <dt>
+                <Icon name="piggy" size={1.2} /> Tirou das metas
+              </dt>
+              <dd>
+                <Money cents={-sum.savedCents} />
+              </dd>
+            </div>
+          )}
+        </dl>
+        {showProjection && (
+          <p class="balance-after">
+            Depois das contas que faltam, devem sobrar{' '}
+            <strong>
+              <Money cents={sum.projectedCents} />
+            </strong>
+            .
+          </p>
+        )}
+      </section>
+
+      {dueNow.length > 0 && (
+        <section class="section" aria-labelledby="attention-title">
+          <h2 id="attention-title">Precisa de atenção hoje</h2>
+          <ul class="bill-list">
+            {dueNow.map((v) => (
+              <BillRow key={`${v.bill.id}:${v.month}`} view={v} today={today.value} />
+            ))}
+          </ul>
+          <SpeakButton
+            label="Ouvir as contas"
+            text={urgent.map((a) => `${a.title}. ${a.reason} ${a.suggestion}`).join(' ')}
+          />
         </section>
       )}
+
+      <section class="quick" aria-label="O que você quer anotar?">
+        <button
+          type="button"
+          class="quick-action quick-action-main"
+          onClick={() => openSheet({ kind: 'expense' })}
+        >
+          <Icon name="spent" size={1.7} />
+          Gastei
+        </button>
+        <button type="button" class="quick-action" onClick={() => openSheet({ kind: 'income' })}>
+          <Icon name="received" size={1.7} />
+          Recebi
+        </button>
+        <button type="button" class="quick-action" onClick={() => openSheet({ kind: 'pay' })}>
+          <Icon name="checkCircle" size={1.7} />
+          Paguei uma conta
+        </button>
+      </section>
 
       {others.length > 0 && (
         <section class="section" aria-labelledby="alerts-title">
@@ -140,27 +194,27 @@ export function Home() {
           <h2 id="bills-title">Contas do mês</h2>
           <div class="card totals">
             <div class="total">
-              <span class="label">Total das contas</span>
-              <span class="value">
-                <Money cents={sum.bills.totalCents} />
-              </span>
-            </div>
-            <div class="total">
               <span class="label">Já paguei</span>
-              <span class="value in">
+              <span class="value">
                 <Money cents={sum.bills.paidCents} />
               </span>
             </div>
             <div class="total">
               <span class="label">Falta pagar</span>
-              <span class="value out">
+              <span class="value">
                 <Money cents={sum.bills.remainingCents} />
               </span>
             </div>
+            <div class="total">
+              <span class="label">Total das contas</span>
+              <span class="value">
+                <Money cents={sum.bills.totalCents} />
+              </span>
+            </div>
+            <p class="totals-note">
+              {sum.bills.paidCount} de {sum.bills.count} contas pagas.
+            </p>
           </div>
-          <p class="muted">
-            {sum.bills.paidCount} de {sum.bills.count} contas pagas.
-          </p>
         </section>
       )}
 
@@ -194,7 +248,9 @@ export function Home() {
 
       {calendarOutdated && (
         <section class="alert alert-info">
-          <h3 class="alert-title">Suas contas mudaram</h3>
+          <h3 class="alert-title">
+            <Icon name="calendar" /> Suas contas mudaram
+          </h3>
           <p>A agenda do celular ainda tem as contas antigas.</p>
           <button type="button" class="btn" onClick={() => navigate('/mais/lembretes')}>
             Atualizar a agenda

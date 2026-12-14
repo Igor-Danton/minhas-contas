@@ -44,7 +44,7 @@
   padding: 0 var(--space-4) 0 var(--space-2);
   margin-left: calc(var(--space-2) * -1);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-button);
   background: none;
   color: var(--color-primary);
   font-weight: var(--weight-semibold);
@@ -54,37 +54,39 @@
   cursor: pointer;
 }
 
-/* ================= Balance (hero) ================= */
+/* ================= "Sobrou" page (hero) =================
+   A page of the account book: ruled lines, a red margin, the amount written in blue ink. */
 .balance {
-  border-radius: var(--radius-lg);
+  position: relative;
+  border-radius: var(--radius-page);
   border: var(--border-thin) solid var(--color-hero-border);
-  padding: var(--space-5);
+  padding: var(--space-3) var(--space-4) var(--space-4) calc(var(--margin-inset) + var(--space-3));
   color: var(--color-hero-text);
   background: var(--color-hero-bg);
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+}
+.balance::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--margin-inset);
+  border-left: var(--border-margin) solid var(--color-margin);
 }
 .balance :focus-visible {
   outline-color: var(--color-hero-focus);
 }
-.balance-top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-}
 .balance-label {
-  font-weight: var(--weight-semibold);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
   color: var(--color-hero-muted);
-  white-space: nowrap;
 }
 .balance-value {
-  font-size: var(--text-display);
+  font-size: min(var(--text-display), 12.5vw);
   font-weight: var(--weight-bold);
-  letter-spacing: -0.02em;
   line-height: var(--leading-tight);
+  color: var(--color-hero-amount);
   margin: var(--space-1) 0 var(--space-2);
   overflow-wrap: anywhere;
 }
@@ -93,44 +95,73 @@
 .balance-value .num {
   white-space: normal;
 }
-.eye .icon {
-  width: 1.2em;
-  height: 1.2em;
-}
 .balance-value.negative {
   color: var(--color-hero-negative);
 }
-.balance-detail {
-  font-size: var(--text-sm);
+/* Ruled lines: one under each line of the page, so a line that wraps keeps its own rule. */
+.balance-lines {
+  margin: 0;
+  border-top: var(--border-thin) solid var(--color-rule);
+}
+.balance-line {
+  border-bottom: var(--border-thin) solid var(--color-rule);
+  min-height: var(--rule-gap);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+.balance-line dt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--color-hero-muted);
 }
-.balance-detail .in,
-.balance-detail .out {
+.balance-line dd {
+  margin: 0;
+  font-weight: var(--weight-bold);
+}
+.balance-after {
+  margin-top: var(--space-3);
+  color: var(--color-hero-muted);
+}
+.balance-after strong {
   color: var(--color-hero-text);
-  font-weight: var(--weight-semibold);
+}
+.home-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+.home-head p {
+  grid-column: 1 / -1;
 }
 .eye {
   min-height: var(--tap-sm);
-  margin-left: auto;
-  margin-right: calc(var(--space-2) * -1);
-  padding: 0 var(--space-3) 0 var(--space-2);
+  padding: 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-hero-control);
-  color: var(--color-hero-text);
+  color: var(--color-primary);
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
   cursor: pointer;
+}
+:root[data-contrast='high'] .eye {
+  border: var(--border-control) solid currentColor;
 }
 
 /* ================= Buttons ================= */
 .btn {
   min-height: var(--tap);
   padding: var(--space-2) var(--space-5);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-button);
   border: var(--border-control) solid var(--color-primary);
   background: var(--color-surface);
   color: var(--color-primary);
@@ -179,57 +210,88 @@
   transform: none;
 }
 
-/* Quick actions: bank-style tiles under the balance. */
+/* Quick actions: three large buttons, "Gastei" filled because it is the most used. */
 .quick {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 .quick-action {
-  min-height: calc(var(--tap) * 1.75);
-  padding: var(--space-3) var(--space-2);
-  border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  min-height: calc(var(--tap) * 1.6);
+  padding: var(--space-2) var(--space-1);
+  border: var(--border-control) solid var(--color-primary);
+  border-radius: var(--radius-button);
   background: var(--color-surface);
-  color: var(--color-text);
-  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+  font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
   text-align: center;
+  overflow-wrap: anywhere;
   cursor: pointer;
-  transition:
-    border-color var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out);
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 .quick-action:active {
-  transform: scale(0.98);
-  border-color: var(--color-primary);
+  transform: scale(0.97);
 }
-.quick-icon {
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-  display: grid;
-  place-items: center;
+.quick-action-main {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 /* ================= Cards, rows, lists ================= */
 .card {
   background: var(--color-surface);
   border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-row);
   padding: var(--space-4);
 }
 .empty {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+/* An empty page: dashed like a bill still to pay, with the first step as a button. */
+.steps {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4);
+  border: var(--border-control) dashed var(--color-border-strong);
+  border-radius: var(--radius-page);
+  background: var(--color-surface);
+}
+.empty-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.empty-state h2 {
+  font-size: var(--text-xl);
+}
+.empty-state p {
+  max-width: var(--measure);
+}
+.empty-state-actions {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--space-2);
 }
 .totals {
   display: flex;
@@ -255,6 +317,11 @@
   font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
 }
+.totals-note {
+  border-top: var(--border-thin) solid var(--color-border);
+  padding-top: var(--space-3);
+  color: var(--color-text-muted);
+}
 
 .list {
   list-style: none;
@@ -271,7 +338,7 @@
 .row {
   background: var(--color-surface);
   border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-row);
   padding: var(--space-3);
 }
 /* Statement layout: icon | title + value on the first line | detail across the second line. */
@@ -372,55 +439,306 @@ button.row:active {
   margin-top: var(--space-2);
 }
 
-.badge {
-  display: inline-block;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
+/* ================= Bills: date tile + name + one action ================= */
+.bill-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  container-type: inline-size;
+}
+.bill {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  background: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-row);
+}
+.bill-overdue {
+  border-color: var(--color-danger-text);
+  border-width: var(--border-control);
+}
+.bill-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+}
+button.bill-main {
+  cursor: pointer;
+  border-radius: var(--radius-field);
+}
+.bill-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: var(--leading-tight);
+  gap: var(--space-px);
+}
+.bill-name {
+  font-weight: var(--weight-bold);
+  overflow-wrap: break-word;
+}
+.bill-value {
+  font-weight: var(--weight-bold);
+}
+.bill-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  white-space: nowrap;
-}
-.badge-paid {
-  color: var(--color-ok-text);
-  background: var(--color-ok-bg);
-}
-.badge-overdue {
-  color: var(--color-danger-text);
-  background: var(--color-danger-bg);
-}
-.badge-soon,
-.badge-today {
-  color: var(--color-warn-text);
-  background: var(--color-warn-bg);
-}
-.badge-pending {
   color: var(--color-text-muted);
-  background: var(--color-surface-sunken);
 }
-:root[data-contrast='high'] .badge {
-  border: var(--border-thin) solid currentColor;
+.bill-overdue .bill-state {
+  color: var(--color-danger-text);
+  font-weight: var(--weight-bold);
+}
+.bill-today .bill-state,
+.bill-soon .bill-state {
+  color: var(--color-warn-text);
+  font-weight: var(--weight-bold);
+}
+.bill-paid .bill-state {
+  color: var(--color-ok-text);
+}
+.bill-action {
+  padding-inline: var(--space-3);
+}
+/* Small phone with large letters: the button goes under the name, full width. */
+@container (max-width: 16rem) {
+  .bill {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-/* ================= Alerts ================= */
-.alert {
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-  border: var(--border-thin) solid currentColor;
-  border-left-width: 6px;
+/* The due day as a small calendar page. Each state has its own shape, not only a color. */
+.date-tile {
+  flex: none;
+  width: var(--date-tile);
+  min-height: var(--date-tile);
+  border-radius: var(--radius-field);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  gap: var(--space-px);
+}
+.date-tile-day {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+.date-tile-month {
+  font-size: var(--text-sm);
+}
+.date-tile-pending {
+  border: var(--border-control) dashed var(--color-border-strong);
+  color: var(--color-text);
+}
+.date-tile-today,
+.date-tile-soon {
+  background: var(--color-warn-bg);
+  color: var(--color-warn-text);
+  border: var(--border-control) solid var(--color-warn-text);
+}
+.date-tile-overdue {
+  background: var(--color-danger-text);
+  color: var(--color-on-danger);
+}
+.date-tile-paid {
+  background: var(--color-ok-bg);
+  color: var(--color-ok-text);
+  border-radius: var(--radius-pill);
+}
+
+/* ================= Card invoice: a document to read top to bottom ================= */
+.invoice {
+  position: relative;
+  background: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-page);
+  padding: var(--space-4) var(--space-4) var(--space-2) calc(var(--margin-inset) + var(--space-3));
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
+.invoice::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--margin-inset);
+  border-left: var(--border-margin) solid var(--color-margin);
+}
+.invoice-title {
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+}
+.invoice-now {
+  font-weight: var(--weight-regular);
+}
+.invoice-total {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-hero-amount);
+  line-height: var(--leading-tight);
+}
+.invoice-dates {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.invoice-dates dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.invoice-dates dd {
+  margin: 0;
+  font-weight: var(--weight-bold);
+}
+.invoice-limit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+}
+.invoice-subtitle {
+  margin-top: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-thin) solid var(--color-rule);
+}
+.invoice-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.invoice-items li {
+  border-bottom: var(--border-thin) solid var(--color-rule);
+}
+.invoice-items li:last-child {
+  border-bottom: 0;
+}
+.invoice-item {
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  line-height: var(--leading-tight);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+.invoice-item .icon {
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--color-primary);
+}
+.invoice-item-text {
+  display: contents;
+}
+.invoice-item-name {
+  grid-column: 2;
+  font-weight: var(--weight-bold);
+}
+.invoice-item-sub {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.invoice-item-value {
+  grid-column: 3;
+  grid-row: 1;
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+
+/* ================= Backup status: the date is what matters ================= */
+.backup-status {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-4);
+  border-radius: var(--radius-row);
+}
+.backup-status > .icon {
+  flex: none;
+  margin-top: var(--space-1);
+}
+.backup-status-ok {
+  background: var(--color-ok-bg);
+  color: var(--color-ok-text);
+  border: var(--border-control) solid var(--color-ok-text);
+}
+.backup-status-due {
+  background: var(--color-warn-bg);
+  color: var(--color-warn-text);
+  border-left: var(--border-accent) solid var(--color-warn-text);
+}
+.backup-status-label {
+  font-size: var(--text-md);
+}
+.backup-status-date {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
+/* ================= Alerts =================
+   Three tones that differ in shape, not only in color: danger has a full thick border,
+   attention is a highlighter strip with a bar on the left, information has a dashed border. */
+.alert {
+  border-radius: var(--radius-row);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--color-text);
+}
 .alert-danger {
-  background: var(--color-danger-bg);
+  background: var(--color-surface);
+  border: var(--border-control) solid var(--color-danger-text);
+}
+.alert-danger .alert-title {
   color: var(--color-danger-text);
+}
+.alert-danger .alert-title .icon {
+  box-sizing: content-box;
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-danger-text);
+  color: var(--color-on-danger);
 }
 .alert-warning {
   background: var(--color-warn-bg);
   color: var(--color-warn-text);
+  border-left: var(--border-accent) solid var(--color-warn-text);
+  border-radius: var(--radius-chip) var(--radius-row) var(--radius-row) var(--radius-chip);
 }
 .alert-info {
-  background: var(--color-info-bg);
+  background: var(--color-surface);
+  border: var(--border-control) dashed var(--color-border-strong);
+}
+.alert-info .alert-title {
   color: var(--color-info-text);
 }
 .alert-ok {
@@ -435,7 +753,7 @@ button.row:active {
   color: inherit;
 }
 .alert-suggestion {
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
 }
 .alert-list {
   margin: 0;
@@ -447,8 +765,6 @@ button.row:active {
 .alert .btn {
   align-self: flex-start;
   min-height: var(--tap-sm);
-  border-color: currentColor;
-  color: inherit;
   background: var(--color-surface);
 }
 
@@ -469,7 +785,7 @@ button.row:active {
 .input {
   min-height: var(--tap);
   border: var(--border-control) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   padding: var(--space-2) var(--space-3);
   background: var(--color-surface);
   width: 100%;
@@ -511,7 +827,7 @@ button.row:active {
 .choice {
   min-height: var(--tap);
   border: var(--border-control) solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   background: var(--color-surface);
   padding: var(--space-2) var(--space-3);
   font-weight: var(--weight-semibold);
@@ -535,7 +851,7 @@ button.row:active {
 }
 .category-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
   gap: var(--space-2);
 }
 .category-grid .choice {
@@ -548,6 +864,87 @@ button.row:active {
   height: 1.6em;
 }
 
+/* ================= Number pad ================= */
+.amount-pad {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+/* The amount is written on a strip of the same notebook paper as the "Sobrou" page. */
+.amount-display {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) var(--space-4) var(--space-2) calc(var(--margin-inset) + var(--space-3));
+  background: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-page);
+}
+.amount-display::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--margin-inset);
+  border-left: var(--border-margin) solid var(--color-margin);
+}
+.amount-display-error {
+  border: var(--border-control) solid var(--color-danger-text);
+}
+.amount-label {
+  font-weight: var(--weight-bold);
+  color: var(--color-text-muted);
+}
+.amount-value {
+  font-size: min(var(--text-display), 11vw);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  text-align: right;
+  color: var(--color-hero-amount);
+}
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.key {
+  min-height: var(--key-height);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-field);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.key:active {
+  background: var(--color-primary-soft);
+}
+.key-small {
+  font-size: var(--text-sm);
+  color: var(--color-primary);
+}
+:root[data-contrast='high'] .key {
+  border: var(--border-control) solid currentColor;
+}
+
+/* The main button of a sheet stays in reach while the rest scrolls. */
+.sheet-footer {
+  position: sticky;
+  bottom: calc(-1 * (var(--space-5) + env(safe-area-inset-bottom)));
+  z-index: 1;
+  padding: var(--space-3) var(--gutter) calc(var(--space-5) + env(safe-area-inset-bottom));
+  margin: 0 calc(var(--gutter) * -1) calc(-1 * (var(--space-5) + env(safe-area-inset-bottom)));
+  background: var(--color-bg);
+  border-top: var(--border-thin) solid var(--color-border);
+}
+
 .toggle {
   display: flex;
   align-items: center;
@@ -556,7 +953,7 @@ button.row:active {
   min-height: var(--tap);
   width: 100%;
   border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-row);
   background: var(--color-surface);
   padding: var(--space-3) var(--space-4);
   cursor: pointer;
@@ -573,21 +970,54 @@ button.row:active {
   font-weight: var(--weight-regular);
   font-size: var(--text-sm);
 }
+/* A switch that looks like one, with the state written under it: the word is the state, never
+   the action. On, the knob moves right, fills and shows a check. */
 .toggle .state {
   flex: none;
-  min-width: 6.5rem;
-  padding: var(--space-1) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 5.5rem;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-muted);
+}
+.switch {
+  display: flex;
+  width: 3.5rem;
+  height: 2rem;
+  padding: var(--space-px);
   border-radius: var(--radius-pill);
   border: var(--border-control) solid var(--color-border-strong);
-  color: var(--color-text-muted);
-  text-align: center;
-  font-size: var(--text-sm);
-  white-space: nowrap;
+  background: var(--color-surface-sunken);
+  transition: background-color var(--duration-base) var(--ease-out);
+}
+.knob {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.knob .icon {
+  width: 1rem;
+  height: 1rem;
 }
 .toggle[aria-checked='true'] .state {
+  color: var(--color-ok-text);
+}
+.toggle[aria-checked='true'] .switch {
   background: var(--color-secondary);
   border-color: var(--color-secondary);
-  color: var(--color-on-secondary);
+}
+.toggle[aria-checked='true'] .knob {
+  transform: translateX(1.5rem);
+  background: var(--color-on-secondary);
+  color: var(--color-secondary);
 }
 
 details.more {
@@ -633,13 +1063,30 @@ details.more[open] > summary {
   gap: var(--space-2);
 }
 .month-switch .label {
-  font-weight: var(--weight-bold);
-  text-align: center;
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: var(--leading-tight);
+  text-align: center;
+}
+.month-name {
+  /* Never wider than the space between the arrows, even "fevereiro" at 320px with xlarge text. */
+  font-size: min(var(--text-lg), 6vw);
+  font-weight: var(--weight-bold);
+}
+.month-name::first-letter {
+  text-transform: uppercase;
+}
+.month-year {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 .month-switch .btn {
-  min-width: var(--tap);
-  padding: var(--space-2);
+  flex: none;
+  width: var(--tap);
+  padding: 0;
 }
 
 /* ================= Progress ================= */
@@ -687,14 +1134,14 @@ details.more[open] > summary {
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  padding-inline: 2px;
+  padding-inline: var(--space-px);
   color: var(--color-text-muted);
   text-decoration: none;
   font-size: var(--text-tab);
   line-height: var(--leading-tight);
   font-weight: var(--weight-semibold);
-  border-top: 3px solid transparent;
-  margin-top: -1px;
+  border-top: var(--border-tab) solid transparent;
+  margin-top: calc(-1 * var(--border-thin));
 }
 .tabbar a[aria-current='page'] {
   color: var(--color-primary);
@@ -722,7 +1169,7 @@ details.more[open] > summary {
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--color-bg);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   box-shadow: var(--shadow-float);
   padding: var(--space-4) var(--gutter) calc(var(--space-5) + env(safe-area-inset-bottom));
   display: flex;
@@ -762,7 +1209,7 @@ details.more[open] > summary {
   max-width: calc(var(--content-max) - var(--space-8));
   background: var(--color-text);
   color: var(--color-bg);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-row);
   box-shadow: var(--shadow-float);
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   display: flex;
@@ -907,7 +1354,7 @@ details.more[open] > summary {
     padding-top: var(--space-6);
   }
   .sheet {
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-sheet);
     margin-bottom: var(--space-6);
   }
   .sheet-backdrop {
@@ -933,7 +1380,7 @@ details.more[open] > summary {
   align-items: center;
   background: var(--color-surface);
   border: var(--border-thin) solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-row);
   padding: var(--space-3);
 }
 .report-name {

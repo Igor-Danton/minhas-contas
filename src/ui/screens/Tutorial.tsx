@@ -6,14 +6,14 @@ import { Icon } from '../components/Icon';
 
 const STEPS: { art: IconName; title: string; text: string }[] = [
   {
-    art: 'lock',
+    art: 'bills',
     title: 'Boas-vindas ao Minhas Contas',
     text: 'Aqui você anota o dinheiro que entra e o que sai, e vê quanto sobrou no mês. Tudo fica guardado só neste celular.',
   },
   {
     art: 'spent',
     title: 'Gastou? Anote na hora',
-    text: 'Na tela de Início, toque em "Gastei", digite o valor e escolha o tipo de gasto. Pronto. Para dinheiro que entrou, toque em "Recebi".',
+    text: 'Na tela de Início, toque em "Gastei", toque nos números do valor, escolha o tipo de gasto e toque em "Anotar gasto". Para dinheiro que entrou, toque em "Recebi".',
   },
   {
     art: 'checkCircle',
@@ -52,10 +52,15 @@ export function Tutorial({ onDone, firstRun = false }: Props) {
       </div>
       <h1 tabIndex={-1}>{step.title}</h1>
       <p class="lead">{step.text}</p>
-      <div class="dots" aria-label={`Passo ${index + 1} de ${STEPS.length}`} role="img">
-        {STEPS.map((_, i) => (
-          <span key={i} data-on={i === index} />
-        ))}
+      <div class="steps">
+        <div class="dots" aria-hidden="true">
+          {STEPS.map((_, i) => (
+            <span key={i} data-on={i === index} />
+          ))}
+        </div>
+        <p class="muted">
+          Passo {index + 1} de {STEPS.length}
+        </p>
       </div>
       <button
         type="button"

@@ -1,4 +1,5 @@
-import type { Category } from './types';
+import { diffDays, type ISODate } from './dates';
+import type { Category, Transaction } from './types';
 
 /** Default categories, chosen for the reality of a retired person in Brazil. `icon` is an icon name (see ui/components/icons.ts). */
 const BASE: Omit<Category, 'order'>[] = [
@@ -41,4 +42,25 @@ export function sortedCategories(
   kind: Category['kind'],
 ): Category[] {
   return categories.filter((c) => c.kind === kind).sort((a, b) => a.order - b.order);
+}
+
+const RECENT_DAYS = 90;
+
+/** Categories of one kind with the ones used most in the last 90 days first; ties keep the usual order. */
+export function categoriesByUse(
+  categories: readonly Category[],
+  transactions: readonly Transaction[],
+  kind: Category['kind'],
+  today: ISODate,
+): Category[] {
+  const uses = new Map<string, number>();
+  for (const t of transactions) {
+    if (t.deletedAt || t.type !== kind) continue;
+    const age = diffDays(t.date, today);
+    if (age < 0 || age > RECENT_DAYS) continue;
+    uses.set(t.categoryId, (uses.get(t.categoryId) ?? 0) + 1);
+  }
+  return sortedCategories(categories, kind).sort(
+    (a, b) => (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0),
+  );
 }

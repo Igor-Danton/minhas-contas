@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { typeAmount } from './amount';
 
 /** Opens the app on a fresh phone and skips the first-run explanation. */
 async function start(page: Page) {
@@ -12,8 +13,11 @@ const quickActions = (page: Page) => page.getByRole('region', { name: 'O que voc
 
 async function addIncome(page: Page, amount: string, description = '') {
   await quickActions(page).getByRole('button', { name: 'Recebi' }).click();
-  await page.getByLabel('Quanto você recebeu?').fill(amount);
-  if (description) await page.getByLabel('De onde veio?').fill(description);
+  await typeAmount(page, amount);
+  if (description) {
+    await page.getByText('Mais opções').click();
+    await page.getByLabel('Descrição (se quiser)').fill(description);
+  }
   await page.getByRole('button', { name: 'Anotar recebimento' }).click();
 }
 
@@ -25,12 +29,12 @@ test('Gastei, Recebi e Paguei atualizam o saldo na hora, sem recarregar', async 
   await expect(balance(page)).toContainText('R$ 1.000,00');
 
   await quickActions(page).getByRole('button', { name: 'Gastei' }).click();
-  await page.getByLabel('Quanto você gastou?').fill('50');
+  await typeAmount(page, '50');
   await page.getByRole('button', { name: 'Anotar gasto' }).click();
   await expect(balance(page)).toContainText('R$ 950,00');
 
   await page.getByRole('link', { name: 'Contas' }).click();
-  await page.getByRole('button', { name: 'Nova conta' }).click();
+  await page.getByRole('button', { name: 'Cadastrar a primeira conta' }).click();
   await page.getByLabel('Nome da conta').fill('Luz');
   await page.getByLabel('Valor', { exact: true }).fill('120,00');
   await page.getByRole('button', { name: 'Cadastrar conta' }).click();

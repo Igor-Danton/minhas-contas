@@ -4,6 +4,41 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não lançado]
 
+## [0.2.0] - 2026-12-14
+
+Redesign "Caderninho": o app passa a parecer o caderno de contas de papel. Nenhuma função, cálculo ou dado mudou.
+
+### Adicionado
+
+- Teclado de valor próprio em "Gastei" e "Recebi": o valor entra pelos centavos (5, 0, 0, 0 = R$ 50,00), sem vírgula e sem o teclado do celular.
+- "Gasto anotado" e "Recebimento anotado" com **Desfazer** logo depois de anotar.
+- Categorias mais usadas nos últimos 90 dias aparecem primeiro.
+- "Anotar compra no cartão" abre já com o cartão escolhido.
+- Quadradinho de data nas contas, com uma forma para cada estado: a pagar, vence logo, atrasada e paga.
+- "Precisa de atenção hoje" no Início, com "Paguei" em cada conta.
+- Telas vazias que convidam ao primeiro passo ("Anote seu primeiro gasto", "Cadastre seu cartão").
+- `npm run contrast`: relatório de contraste e daltonismo gerado a partir dos tokens.
+
+### Mudado
+
+- Fonte Atkinson Hyperlegible Next, feita para baixa visão, hospedada no próprio app (funciona sem internet).
+- Paleta nova (papel, pauta, tinta azul, margem vermelha, marca-texto) nos temas claro, escuro e alto contraste, com contraste medido.
+- Início: "Sobrou este mês" numa folha de caderno no alto; ações rápidas com ícones de − e +.
+- Contas: atrasadas primeiro, pagas numa lista própria; "Paguei" paga uma conta fixa com um toque.
+- Cartão: a fatura virou um documento com total, datas, limite e "Parcela X de Y".
+- Avisos: perigo, atenção e informação com formas diferentes, e "O que fazer:" em cada sugestão.
+- Cópia de segurança: a data da última cópia em destaque.
+- Mais: itens em três grupos com descrições curtas.
+- Interruptores com cara de interruptor e o estado escrito embaixo.
+- Seletor de mês com o nome do mês numa linha e o ano embaixo.
+- Tutorial explica o teclado de valor e mostra "Passo X de 4".
+
+### Removido
+
+- Botão "Limites por categoria" em Ajustes (repetia o item de Mais).
+
+## [0.1.0]
+
 ### Adicionado
 
 - Início com "Sobrou este mês", ações rápidas Gastei / Recebi / Paguei uma conta, contas urgentes no topo e próximos vencimentos.

@@ -14,6 +14,7 @@ import { Money } from '../components/Money';
 import { ScreenHead } from '../components/ScreenHead';
 import { navigate } from '../router';
 import { openSheet } from '../sheets/state';
+import { EmptyState } from '../components/EmptyState';
 
 const SOURCE_ICON: Record<DebtRow['source'], IconName> = {
   manual: 'installments',
@@ -115,10 +116,9 @@ export function Debts() {
       )}
 
       {rows.length === 0 && upcoming.length === 0 && (
-        <div class="card empty">
-          <p>Nenhuma prestação neste mês.</p>
-          <p class="muted">Cadastre uma dívida para acompanhar as parcelas que faltam.</p>
-        </div>
+        <EmptyState icon="installments" title="Nenhuma prestação neste mês.">
+          <p>Cadastre uma dívida para acompanhar as parcelas que faltam.</p>
+        </EmptyState>
       )}
       {rows.length > 0 && (
         <ul class="list">

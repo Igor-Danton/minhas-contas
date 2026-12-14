@@ -1,6 +1,6 @@
 {
   "name": "minhas-contas",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Organizador financeiro simples para a terceira idade (PWA, offline, sem servidor).",
   "license": "MIT",
@@ -15,7 +15,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "icons": "pwa-assets-generator"
+    "icons": "pwa-assets-generator",
+    "contrast": "node scripts/contrast-report.mjs"
   },
   "dependencies": {
     "@preact/signals": "^2.12.0",

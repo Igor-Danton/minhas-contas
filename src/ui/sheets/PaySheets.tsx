@@ -11,14 +11,6 @@ import { Sheet } from './Sheet';
 import { closeSheet, openSheet } from './state';
 import { Icon } from '../components/Icon';
 
-export const STATUS_LABEL: Record<BillView['status'], string> = {
-  paid: 'Paga',
-  overdue: 'Atrasada',
-  today: 'Vence hoje',
-  soon: 'Vence logo',
-  pending: 'A pagar',
-};
-
 /** One short line about the due date, e.g. "Vence hoje, 12/12/2026" or "Atrasada desde 05/12/2026". */
 export function dueText(view: BillView, todayISO: string): string {
   if (view.status === 'paid') return `Paga. Vencia em ${formatDateBR(view.dueDate)}`;

@@ -3,6 +3,9 @@ import { withDefaults } from './bootstrap';
 import { migrateSnapshot } from './migrations';
 import { isObject, validateSnapshot } from './schema';
 
+/** After this many days without a copy, the app asks for a new one. */
+export const BACKUP_EVERY_DAYS = 30;
+
 export const BACKUP_APP_ID = 'minhas-contas';
 
 export interface BackupFile {

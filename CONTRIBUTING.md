@@ -36,7 +36,7 @@ O CI roda tudo isso e também `npx prettier --check .`.
 - **Datas como texto local** (`AAAA-MM-DD`). Use `src/domain/dates.ts`.
 - **Regra de negócio nova vai para `src/domain` ou `src/rules`, com teste.** Textos de aviso ficam em `src/rules/rules.config.ts`.
 - **Mudou o formato dos dados?** Aumente `CURRENT_SCHEMA_VERSION` e escreva uma migração pura em `src/data/migrations.ts`, com teste usando dados da versão anterior.
-- **Estilo só por tokens.** Nenhuma cor, tamanho ou sombra solta em componente. Ver [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md).
+- **Estilo só por tokens.** Nenhuma cor, tamanho ou sombra solta em componente. Ver [docs/DESIGN.md](docs/DESIGN.md).
 - **Acessibilidade não é opcional.** Controles com 56 px ou mais, ícone sempre com texto, contraste conferido. Ver [docs/CHECKLIST-A11Y.md](docs/CHECKLIST-A11Y.md).
 - **Nada sai do aparelho.** Sem chamadas de rede, analytics, fontes ou CDNs externas.
 - Interface em português do Brasil, linguagem simples e neutra em gênero. Código, nomes e commits em inglês.

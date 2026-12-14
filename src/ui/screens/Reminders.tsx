@@ -4,6 +4,7 @@ import { settings, showToast, snapshot, today, updateSettings, viewMode } from '
 import { ScreenHead } from '../components/ScreenHead';
 import { navigate } from '../router';
 import { Icon } from '../components/Icon';
+import { EmptyState } from '../components/EmptyState';
 
 export function Reminders() {
   const bills = activeBills(snapshot.value.bills, today.value);
@@ -31,12 +32,17 @@ export function Reminders() {
         help="O app avisa das contas quando você abre ele. Para receber o aviso mesmo com o app fechado, coloque as contas na agenda do celular."
       />
       {bills.length === 0 ? (
-        <div class="card empty">
-          <p>Cadastre suas contas primeiro.</p>
-          <button type="button" class="btn btn-primary" onClick={() => navigate('/contas')}>
-            Ir para Contas
-          </button>
-        </div>
+        <EmptyState
+          icon="calendar"
+          title="Cadastre suas contas primeiro"
+          actions={
+            <button type="button" class="btn btn-primary" onClick={() => navigate('/contas')}>
+              Ir para Contas
+            </button>
+          }
+        >
+          <p>Depois, as contas vão para a agenda do celular com um toque.</p>
+        </EmptyState>
       ) : (
         <>
           {outdated && (

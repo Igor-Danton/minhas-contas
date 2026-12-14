@@ -42,17 +42,18 @@ Para ver o app com dados, use **Mais → Modo suporte → Ver um exemplo com dad
 
 ## Comandos
 
-| Comando             | O que faz                                                                                                                              |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`       | Servidor de desenvolvimento                                                                                                            |
-| `npm run build`     | Typecheck e build de produção em `dist/`                                                                                               |
-| `npm run preview`   | Serve o build (com service worker)                                                                                                     |
-| `npm test`          | Testes unitários (Vitest): dinheiro, cartão, contas, renda, avisos, backup, migrações                                                  |
-| `npm run test:e2e`  | Testes de ponta a ponta (Playwright, perfil Pixel 7): lançamentos, offline, backup. Na primeira vez: `npx playwright install chromium` |
-| `npm run lint`      | ESLint                                                                                                                                 |
-| `npm run typecheck` | TypeScript estrito                                                                                                                     |
-| `npm run format`    | Prettier                                                                                                                               |
-| `npm run icons`     | Gera os ícones PNG a partir de `public/icons/favicon.svg`                                                                              |
+| Comando             | O que faz                                                                                                                                |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`       | Servidor de desenvolvimento                                                                                                              |
+| `npm run build`     | Typecheck e build de produção em `dist/`                                                                                                 |
+| `npm run preview`   | Serve o build (com service worker)                                                                                                       |
+| `npm test`          | Testes unitários (Vitest): dinheiro, cartão, contas, renda, avisos, backup, migrações                                                    |
+| `npm run test:e2e`  | Testes de ponta a ponta (Playwright, perfil Pixel 7): lançamentos, offline, backup. Na primeira vez: `npx playwright install chromium`   |
+| `npm run lint`      | ESLint                                                                                                                                   |
+| `npm run typecheck` | TypeScript estrito                                                                                                                       |
+| `npm run format`    | Prettier                                                                                                                                 |
+| `npm run icons`     | Gera os ícones PNG a partir de `public/icons/favicon.svg`                                                                                |
+| `npm run contrast`  | Mede o contraste de cada par de cores dos quatro temas e simula daltonismo; gera `docs/redesign/CONTRASTE.md` e falha se algo não passar |
 
 ## Publicar (GitHub Pages)
 
@@ -66,7 +67,8 @@ Se o repositório tiver outro nome, defina a variável `BASE_PATH` no build (ex.
 
 - [Arquitetura](docs/ARQUITETURA.md): camadas, modelo de dados (esquema v2), regras de dinheiro, cartão, dívidas, metas e migrações.
 - [Guia do usuário](docs/GUIA-DO-USUARIO.md) e [guia de suporte](docs/SUPORTE.md), incluindo como ligar os recursos extras.
-- [Design system](docs/DESIGN-SYSTEM.md): tokens, paleta, tipografia, componentes.
+- [Design](docs/DESIGN.md): a direção "Caderninho" e por quê, paleta, tipografia, tokens, componentes e regras de texto.
+- [Redesign](docs/redesign/): auditoria, capturas antes e depois, relatório de contraste e verificação.
 - [Checklist de acessibilidade](docs/CHECKLIST-A11Y.md): contrastes medidos e o que foi verificado.
 - [Roteiro de teste com a pessoa](docs/ROTEIRO-TESTE.md).
 - [Como contribuir](CONTRIBUTING.md) · [Histórico de mudanças](CHANGELOG.md).
