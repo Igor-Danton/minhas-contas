@@ -634,26 +634,42 @@ button.bill-main {
   white-space: nowrap;
 }
 
-/* ================= Alerts ================= */
+/* ================= Alerts =================
+   Three tones that differ in shape, not only in color: danger has a full thick border,
+   attention is a highlighter strip with a bar on the left, information has a dashed border. */
 .alert {
   border-radius: var(--radius-row);
   padding: var(--space-4);
-  border: var(--border-thin) solid currentColor;
-  border-left-width: 6px;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  color: var(--color-text);
 }
 .alert-danger {
-  background: var(--color-danger-bg);
+  background: var(--color-surface);
+  border: var(--border-control) solid var(--color-danger-text);
+}
+.alert-danger .alert-title {
   color: var(--color-danger-text);
+}
+.alert-danger .alert-title .icon {
+  box-sizing: content-box;
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-danger-text);
+  color: var(--color-on-danger);
 }
 .alert-warning {
   background: var(--color-warn-bg);
   color: var(--color-warn-text);
+  border-left: var(--border-accent) solid var(--color-warn-text);
+  border-radius: var(--radius-chip) var(--radius-row) var(--radius-row) var(--radius-chip);
 }
 .alert-info {
-  background: var(--color-info-bg);
+  background: var(--color-surface);
+  border: var(--border-control) dashed var(--color-border-strong);
+}
+.alert-info .alert-title {
   color: var(--color-info-text);
 }
 .alert-ok {
@@ -668,7 +684,7 @@ button.bill-main {
   color: inherit;
 }
 .alert-suggestion {
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
 }
 .alert-list {
   margin: 0;
@@ -680,8 +696,6 @@ button.bill-main {
 .alert .btn {
   align-self: flex-start;
   min-height: var(--tap-sm);
-  border-color: currentColor;
-  color: inherit;
   background: var(--color-surface);
 }
 

@@ -23,7 +23,7 @@ export function AlertCard({ alert }: { alert: Alert }) {
         <span>{alert.title}</span>
       </h3>
       <p class="alert-reason">{alert.reason}</p>
-      <p class="alert-suggestion">{alert.suggestion}</p>
+      <p class="alert-suggestion">O que fazer: {alert.suggestion}</p>
       <SpeakButton text={`${alert.title}. ${alert.reason} ${alert.suggestion}`} />
     </article>
   );
