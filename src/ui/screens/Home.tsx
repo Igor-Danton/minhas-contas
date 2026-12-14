@@ -21,6 +21,7 @@ import { Money } from '../components/Money';
 import { navigate } from '../router';
 import { openSheet } from '../sheets/state';
 import { dueText } from '../sheets/PaySheets';
+import { EmptyState } from '../components/EmptyState';
 
 /** "segunda-feira, 14/12/2026" becomes "Segunda-feira, 14/12/2026". */
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -68,19 +69,25 @@ export function Home() {
       </header>
 
       {!hasAnything && !viewMode.value && (
-        <section class="card empty" aria-labelledby="start-title">
-          <h2 id="start-title">Comece por aqui</h2>
+        <EmptyState
+          icon="help"
+          title="Comece por aqui"
+          actions={
+            <>
+              <button type="button" class="btn btn-primary" onClick={() => navigate('/mais/renda')}>
+                Cadastrar minha renda
+              </button>
+              <button type="button" class="btn" onClick={() => navigate('/contas')}>
+                Cadastrar minhas contas
+              </button>
+            </>
+          }
+        >
           <p>
             Cadastre sua aposentadoria e as contas que chegam todo mês. Depois é só anotar os
             gastos.
           </p>
-          <button type="button" class="btn btn-primary" onClick={() => navigate('/mais/renda')}>
-            Cadastrar minha renda
-          </button>
-          <button type="button" class="btn" onClick={() => navigate('/contas')}>
-            Cadastrar minhas contas
-          </button>
-        </section>
+        </EmptyState>
       )}
 
       <section class="balance" aria-labelledby="left-label">

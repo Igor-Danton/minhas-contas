@@ -10,6 +10,7 @@ import { MonthSwitch } from '../components/MonthSwitch';
 import { ScreenHead } from '../components/ScreenHead';
 import { openSheet } from '../sheets/state';
 import { Icon } from '../components/Icon';
+import { EmptyState } from '../components/EmptyState';
 
 export function Cards() {
   const s = snapshot.value;
@@ -25,16 +26,24 @@ export function Cards() {
           title="Cartão de crédito"
           help="Aqui você vê a fatura do cartão de cada mês, com as compras e as parcelas."
         />
-        <div class="card empty">
-          <p>Você ainda não cadastrou nenhum cartão.</p>
-          <p class="muted">
+        <EmptyState
+          icon="card"
+          title="Cadastre seu cartão"
+          actions={
+            <button
+              type="button"
+              class="btn btn-primary"
+              onClick={() => openSheet({ kind: 'card' })}
+            >
+              <Icon name="plus" /> Cadastrar cartão
+            </button>
+          }
+        >
+          <p>
             Só precisa de um apelido e dos dias de fechamento e vencimento da fatura. Nunca o número
             do cartão.
           </p>
-          <button type="button" class="btn btn-primary" onClick={() => openSheet({ kind: 'card' })}>
-            Cadastrar cartão
-          </button>
-        </div>
+        </EmptyState>
       </main>
     );
   }

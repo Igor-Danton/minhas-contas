@@ -8,6 +8,7 @@ import { Icon } from '../components/Icon';
 import { Money } from '../components/Money';
 import { MonthSwitch } from '../components/MonthSwitch';
 import { ScreenHead } from '../components/ScreenHead';
+import { EmptyState } from '../components/EmptyState';
 
 export function Reports() {
   const [month, setMonth] = useState(currentMonth.value);
@@ -27,9 +28,9 @@ export function Reports() {
       />
       <MonthSwitch month={month} onChange={setMonth} />
       {rows.length === 0 ? (
-        <div class="card empty">
-          <p>Nenhum gasto anotado em {formatMonthBR(month)}.</p>
-        </div>
+        <EmptyState icon="chart" title={`Nenhum gasto anotado em ${formatMonthBR(month)}.`}>
+          <p>Quando você anotar gastos, este mês mostra para onde foi o dinheiro.</p>
+        </EmptyState>
       ) : (
         <>
           <div class="card totals">

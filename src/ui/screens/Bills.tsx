@@ -7,6 +7,7 @@ import { Money } from '../components/Money';
 import { MonthSwitch } from '../components/MonthSwitch';
 import { ScreenHead } from '../components/ScreenHead';
 import { openSheet } from '../sheets/state';
+import { EmptyState } from '../components/EmptyState';
 
 /** Most urgent first: late, due today, due soon, then the rest by date. */
 const URGENCY: Record<BillView['status'], number> = {
@@ -74,16 +75,24 @@ export function Bills() {
       )}
 
       {views.length === 0 ? (
-        <div class="card empty">
-          <h2>Nenhuma conta neste mês.</h2>
+        <EmptyState
+          icon="bills"
+          title="Nenhuma conta neste mês."
+          actions={
+            <button
+              type="button"
+              class="btn btn-primary"
+              onClick={() => openSheet({ kind: 'bill' })}
+            >
+              <Icon name="plus" /> Cadastrar a primeira conta
+            </button>
+          }
+        >
           <p>
             Cadastre as contas que chegam todo mês, como luz e água. Elas vão aparecer aqui sozinhas
             nos próximos meses.
           </p>
-          <button type="button" class="btn btn-primary" onClick={() => openSheet({ kind: 'bill' })}>
-            <Icon name="plus" /> Cadastrar a primeira conta
-          </button>
-        </div>
+        </EmptyState>
       ) : (
         <>
           {open.length > 0 && (

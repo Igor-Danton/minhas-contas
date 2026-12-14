@@ -10,6 +10,7 @@ import { MonthSwitch } from '../components/MonthSwitch';
 import { ScreenHead } from '../components/ScreenHead';
 import { openSheet } from '../sheets/state';
 import { Icon } from '../components/Icon';
+import { EmptyState } from '../components/EmptyState';
 
 const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -106,16 +107,30 @@ export function Transactions() {
       </div>
 
       {items.length === 0 ? (
-        <div class="card empty">
-          <p>
-            {query || categoryId
-              ? 'Nada encontrado com esse filtro.'
-              : 'Nada anotado neste mês ainda.'}
-          </p>
-          {!query && !categoryId && (
-            <p class="muted">Use o botão "Anotar um gasto" acima ou "Gastei" no Início.</p>
-          )}
-        </div>
+        query || categoryId ? (
+          <EmptyState
+            icon="search"
+            title="Nada encontrado com esse filtro."
+            actions={
+              <button
+                type="button"
+                class="btn"
+                onClick={() => {
+                  setQuery('');
+                  setCategoryId('');
+                }}
+              >
+                Mostrar tudo
+              </button>
+            }
+          >
+            <p>Tente outra palavra ou escolha "Todas" nas categorias.</p>
+          </EmptyState>
+        ) : (
+          <EmptyState icon="spent" title="Anote seu primeiro gasto">
+            <p>Tudo o que você anotar neste mês aparece aqui, separado por dia.</p>
+          </EmptyState>
+        )
       ) : (
         [...groups.entries()].map(([date, list]) => (
           <section key={date} class="section" aria-label={formatWeekdayDateBR(date)}>

@@ -9,15 +9,17 @@ Toque no ícone **Minhas Contas** na tela do celular. Sempre pelo ícone.
 ## Gastei dinheiro
 
 1. Na tela **Início**, toque em **Gastei**.
-2. Digite quanto gastou. Exemplo: `25,90`.
-3. Escreva com o quê (se quiser) e toque no tipo de gasto: Farmácia, Mercado, Luz...
-4. Toque em **Anotar gasto**. Pronto.
+2. Toque nos números do teclado que aparece. O valor entra pelos centavos: para R$ 25,90, toque 2, 5, 9, 0. Errou um número? Toque em **Apagar**.
+3. Toque no tipo de gasto: Farmácia, Mercado, Luz... Os que você mais usa aparecem primeiro.
+4. Toque em **Anotar gasto**. Aparece "Gasto anotado" embaixo; se foi engano, toque em **Desfazer**.
+
+Quer escrever com o quê gastou? Toque em **Mais opções** antes do passo 4.
 
 Comprou no cartão de crédito ou parcelado? Antes do passo 4, toque em **Mais opções** e escolha **Cartão de crédito**.
 
 ## Recebi dinheiro
 
-Na tela **Início**, toque em **Recebi**, digite o valor e toque em **Anotar recebimento**.
+Na tela **Início**, toque em **Recebi**, toque nos números do valor, escolha de onde veio e toque em **Anotar recebimento**.
 
 A aposentadoria cadastrada em **Mais → Minha renda** entra sozinha no dia do pagamento, já sem o desconto do consignado.
 
@@ -27,11 +29,11 @@ A aposentadoria cadastrada em **Mais → Minha renda** entra sozinha no dia do p
 2. Toque na conta que pagou.
 3. Confira o valor e toque em **Sim, paguei**.
 
-As contas que vencem nos próximos dias aparecem no topo do Início, em amarelo. As atrasadas aparecem em vermelho.
+As contas que vencem nos próximos dias aparecem no Início, em **Precisa de atenção hoje**, com um calendário pequeno marcado como marca-texto. As atrasadas têm o calendário cheio de vermelho e a palavra **Atrasada**. Nessa lista dá para tocar em **Paguei** direto.
 
 ## Quanto sobrou
 
-O quadro azul no Início mostra **quanto sobrou este mês**. Embaixo, quanto ainda deve sobrar depois das contas que faltam. Para esconder os números de quem estiver olhando, toque em **Ocultar**.
+A folha de caderno no alto do Início mostra **quanto sobrou este mês**, com o que entrou e o que saiu logo abaixo. Embaixo, quanto ainda deve sobrar depois das contas que faltam. Para esconder os números de quem estiver olhando, toque em **Ocultar valores**.
 
 ## Errei, e agora?
 
