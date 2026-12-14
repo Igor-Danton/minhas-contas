@@ -31,6 +31,8 @@ restante do texto (AA) e 3:1 para bordas, foco e formas (1.4.11).
 | Data atrasada (quadrado cheio)             | `#ffffff` | `#b0261c` | 6.69:1    | 4.5:1  | aprovado  |
 | Informação                                 | `#1e3170` | `#e6ecf7` | 10.24:1   | 4.5:1  | aprovado  |
 | Texto do interruptor ligado                | `#ffffff` | `#0b6650` | 6.93:1    | 4.5:1  | aprovado  |
+| Palavra Ligado no cartão                   | `#0b6650` | `#ffffff` | 6.93:1    | 4.5:1  | aprovado  |
+| Informação: título no cartão               | `#1e3170` | `#ffffff` | 12.15:1   | 4.5:1  | aprovado  |
 | Sobrou: texto                              | `#1c2433` | `#ffffff` | 15.56:1   | 7:1    | aprovado  |
 | Sobrou: texto secundário                   | `#4e5b6e` | `#ffffff` | 6.90:1    | 4.5:1  | aprovado  |
 | Sobrou: valor                              | `#1e3170` | `#ffffff` | 12.15:1   | 4.5:1  | aprovado  |
@@ -45,6 +47,8 @@ restante do texto (AA) e 3:1 para bordas, foco e formas (1.4.11).
 | Contorno do foco no Sobrou                 | `#9a5800` | `#ffffff` | 5.57:1    | 3:1    | aprovado  |
 | Botão principal sobre a página             | `#1e3170` | `#f3f6fa` | 11.21:1   | 3:1    | aprovado  |
 | Barra de atenção                           | `#9a5800` | `#ffffff` | 5.57:1    | 3:1    | aprovado  |
+| Interruptor ligado no cartão               | `#0b6650` | `#ffffff` | 6.93:1    | 3:1    | aprovado  |
+| Bolinha do interruptor desligado           | `#66758a` | `#eaf0f6` | 4.09:1    | 3:1    | aprovado  |
 
 ## Escuro
 
@@ -73,6 +77,8 @@ restante do texto (AA) e 3:1 para bordas, foco e formas (1.4.11).
 | Data atrasada (quadrado cheio)             | `#0f1522` | `#ff8f7a` | 8.22:1    | 4.5:1  | aprovado  |
 | Informação                                 | `#c8d6f8` | `#22305a` | 8.81:1    | 4.5:1  | aprovado  |
 | Texto do interruptor ligado                | `#0f1522` | `#9fe6d0` | 12.78:1   | 4.5:1  | aprovado  |
+| Palavra Ligado no cartão                   | `#9fe6d0` | `#182134` | 11.26:1   | 4.5:1  | aprovado  |
+| Informação: título no cartão               | `#c8d6f8` | `#182134` | 11.05:1   | 4.5:1  | aprovado  |
 | Sobrou: texto                              | `#e8edf5` | `#182134` | 13.68:1   | 7:1    | aprovado  |
 | Sobrou: texto secundário                   | `#aab6c8` | `#182134` | 7.84:1    | 4.5:1  | aprovado  |
 | Sobrou: valor                              | `#c8d6f8` | `#182134` | 11.05:1   | 4.5:1  | aprovado  |
@@ -87,6 +93,8 @@ restante do texto (AA) e 3:1 para bordas, foco e formas (1.4.11).
 | Contorno do foco no Sobrou                 | `#ffc35c` | `#182134` | 10.12:1   | 3:1    | aprovado  |
 | Botão principal sobre a página             | `#a9c1f5` | `#0f1522` | 10.11:1   | 3:1    | aprovado  |
 | Barra de atenção                           | `#e0b43c` | `#182134` | 8.24:1    | 3:1    | aprovado  |
+| Interruptor ligado no cartão               | `#9fe6d0` | `#182134` | 11.26:1   | 3:1    | aprovado  |
+| Bolinha do interruptor desligado           | `#8090a8` | `#121a2a` | 5.36:1    | 3:1    | aprovado  |
 
 ## Alto contraste claro
 
@@ -115,6 +123,8 @@ restante do texto (AA) e 3:1 para bordas, foco e formas (1.4.11).
 | Data atrasada (quadrado cheio)             | `#ffffff` | `#000000` | 21.00:1   | 4.5:1  | aprovado  |
 | Informação                                 | `#000000` | `#ffffff` | 21.00:1   | 4.5:1  | aprovado  |
 | Texto do interruptor ligado                | `#ffffff` | `#000000` | 21.00:1   | 4.5:1  | aprovado  |
+| Palavra Ligado no cartão                   | `#000000` | `#ffffff` | 21.00:1   | 4.5:1  | aprovado  |
+| Informação: título no cartão               | `#000000` | `#ffffff` | 21.00:1   | 4.5:1  | aprovado  |
 | Sobrou: texto                              | `#000000` | `#ffffff` | 21.00:1   | 7:1    | aprovado  |
 | Sobrou: texto secundário                   | `#000000` | `#ffffff` | 21.00:1   | 4.5:1  | aprovado  |
 | Sobrou: valor                              | `#000000` | `#ffffff` | 21.00:1   | 4.5:1  | aprovado  |
@@ -129,6 +139,8 @@ restante do texto (AA) e 3:1 para bordas, foco e formas (1.4.11).
 | Contorno do foco no Sobrou                 | `#0040c0` | `#ffffff` | 8.42:1    | 3:1    | aprovado  |
 | Botão principal sobre a página             | `#000000` | `#ffffff` | 21.00:1   | 3:1    | aprovado  |
 | Barra de atenção                           | `#000000` | `#ffffff` | 21.00:1   | 3:1    | aprovado  |
+| Interruptor ligado no cartão               | `#000000` | `#ffffff` | 21.00:1   | 3:1    | aprovado  |
+| Bolinha do interruptor desligado           | `#000000` | `#ffffff` | 21.00:1   | 3:1    | aprovado  |
 
 ## Alto contraste escuro
 
@@ -157,6 +169,8 @@ restante do texto (AA) e 3:1 para bordas, foco e formas (1.4.11).
 | Data atrasada (quadrado cheio)             | `#000000` | `#ffffff` | 21.00:1   | 4.5:1  | aprovado  |
 | Informação                                 | `#ffffff` | `#000000` | 21.00:1   | 4.5:1  | aprovado  |
 | Texto do interruptor ligado                | `#000000` | `#ffffff` | 21.00:1   | 4.5:1  | aprovado  |
+| Palavra Ligado no cartão                   | `#ffffff` | `#000000` | 21.00:1   | 4.5:1  | aprovado  |
+| Informação: título no cartão               | `#ffffff` | `#000000` | 21.00:1   | 4.5:1  | aprovado  |
 | Sobrou: texto                              | `#ffffff` | `#000000` | 21.00:1   | 7:1    | aprovado  |
 | Sobrou: texto secundário                   | `#ffffff` | `#000000` | 21.00:1   | 4.5:1  | aprovado  |
 | Sobrou: valor                              | `#ffffff` | `#000000` | 21.00:1   | 4.5:1  | aprovado  |
@@ -171,6 +185,8 @@ restante do texto (AA) e 3:1 para bordas, foco e formas (1.4.11).
 | Contorno do foco no Sobrou                 | `#ffd23f` | `#000000` | 14.54:1   | 3:1    | aprovado  |
 | Botão principal sobre a página             | `#ffffff` | `#000000` | 21.00:1   | 3:1    | aprovado  |
 | Barra de atenção                           | `#ffffff` | `#000000` | 21.00:1   | 3:1    | aprovado  |
+| Interruptor ligado no cartão               | `#ffffff` | `#000000` | 21.00:1   | 3:1    | aprovado  |
+| Bolinha do interruptor desligado           | `#ffffff` | `#000000` | 21.00:1   | 3:1    | aprovado  |
 
 ## Daltonismo: entrou e saiu
 

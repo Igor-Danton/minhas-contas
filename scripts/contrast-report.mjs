@@ -123,6 +123,8 @@ const PAIRS = [
   ['Data atrasada (quadrado cheio)', '--color-on-danger', '--color-danger-text', 4.5],
   ['Informação', '--color-info-text', '--color-info-bg', 4.5],
   ['Texto do interruptor ligado', '--color-on-secondary', '--color-secondary', 4.5],
+  ['Palavra Ligado no cartão', '--color-ok-text', '--color-surface', 4.5],
+  ['Informação: título no cartão', '--color-info-text', '--color-surface', 4.5],
   ['Sobrou: texto', '--color-hero-text', '--color-hero-bg', 7],
   ['Sobrou: texto secundário', '--color-hero-muted', '--color-hero-bg', 4.5],
   ['Sobrou: valor', '--color-hero-amount', '--color-hero-bg', 4.5],
@@ -137,6 +139,8 @@ const PAIRS = [
   ['Contorno do foco no Sobrou', '--color-hero-focus', '--color-hero-bg', 3],
   ['Botão principal sobre a página', '--color-primary', '--color-bg', 3],
   ['Barra de atenção', '--color-warn-bar', '--color-surface', 3],
+  ['Interruptor ligado no cartão', '--color-secondary', '--color-surface', 3],
+  ['Bolinha do interruptor desligado', '--color-border-strong', '--color-surface-sunken', 3],
 ];
 
 let failures = 0;
