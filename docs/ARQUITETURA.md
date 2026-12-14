@@ -55,7 +55,7 @@ A dependência vai sempre para baixo: `ui → state → data/rules → domain`. 
 - Roteamento por hash (`#/contas`), porque o GitHub Pages não reescreve rotas.
 - Estado em `@preact/signals`: cada lançamento atualiza o saldo na hora. A tela muda primeiro e a gravação acontece em segundo plano.
 - Folhas (bottom sheets) entram no histórico para o botão voltar do Android fechá-las.
-- Estilos só por tokens: ver [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
+- Estilos só por tokens: ver [DESIGN.md](DESIGN.md).
 
 ## PWA e segurança
 
