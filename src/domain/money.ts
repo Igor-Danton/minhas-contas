@@ -110,3 +110,16 @@ export function percentOf(part: Cents, whole: Cents): number {
   if (whole <= 0) return 0;
   return Math.floor((part * 100) / whole);
 }
+
+/** R$ 999.999,99: the most the number pad takes, enough for a household expense. */
+export const MAX_TYPED_CENTS: Cents = 99_999_999;
+
+/** Number pad entry: each number pushes the others to the left, so 5, 0, 0, 0 is R$ 50,00. */
+export function appendDigit(cents: Cents, digit: number): Cents {
+  const next = cents * 10 + digit;
+  return next > MAX_TYPED_CENTS ? cents : next;
+}
+
+export function removeLastDigit(cents: Cents): Cents {
+  return Math.floor(cents / 10);
+}

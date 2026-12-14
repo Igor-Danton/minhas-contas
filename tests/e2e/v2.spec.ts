@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { typeAmount } from './amount';
 
 async function start(page: Page, now?: string) {
   if (now) await page.clock.setFixedTime(new Date(now));
@@ -46,7 +47,7 @@ test('registering a debt midway', async ({ page }) => {
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Contas' }).click();
-  await expect(page.locator('.row-title', { hasText: 'Crediário Loja' })).toBeVisible();
+  await expect(page.getByText('Crediário Loja', { exact: true })).toBeVisible();
 
   await page.getByRole('link', { name: 'Início' }).click();
   await quickActions(page).getByRole('button', { name: 'Paguei uma conta' }).click();
@@ -143,7 +144,7 @@ test('report matches Gastos', async ({ page }) => {
 
   for (const amount of ['50,00', '30,50']) {
     await quickActions(page).getByRole('button', { name: 'Gastei' }).click();
-    await page.getByLabel('Quanto você gastou?').fill(amount);
+    await typeAmount(page, amount);
     await page.getByRole('button', { name: 'Anotar gasto' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
   }
@@ -177,7 +178,7 @@ test('hidden values stay hidden in the comparison sentence', async ({ page }) =>
   for (const [amount, date] of expenses) {
     await quickActions(page).getByRole('button', { name: 'Gastei' }).click();
     const dialog = page.getByRole('dialog');
-    await dialog.getByLabel('Quanto você gastou?').fill(amount);
+    await typeAmount(dialog, amount);
     if (date) {
       await dialog.getByText('Mais opções').click();
       await dialog.getByLabel('Data').fill(date);
@@ -220,7 +221,7 @@ test('suggested limits can be applied and undone', async ({ page }) => {
 test('guardei lowers the balance', async ({ page }) => {
   await start(page);
   await quickActions(page).getByRole('button', { name: 'Recebi' }).click();
-  await page.getByLabel('Quanto você recebeu?').fill('1.000,00');
+  await typeAmount(page, '1.000,00');
   await page.getByRole('button', { name: 'Anotar recebimento' }).click();
   const balance = page.getByRole('region', { name: 'Sobrou este mês' });
   await expect(balance).toContainText('R$ 1.000,00');
@@ -359,11 +360,11 @@ test('a new 3x card purchase that crosses 30% shows the warning', async ({ page 
   await page.getByRole('link', { name: 'Início' }).click();
   await quickActions(page).getByRole('button', { name: 'Gastei' }).click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Quanto você gastou?').fill('2.000,00');
+  await typeAmount(dialog, '2.000,00');
   await dialog.getByText('Mais opções').click();
   await dialog.getByRole('radio', { name: 'Cartão de crédito' }).click();
   await dialog.getByLabel('Em quantas vezes?').selectOption('3');
-  await expect(dialog.getByRole('status')).toContainText(
+  await expect(dialog.getByRole('status').filter({ hasText: 'Com essa compra' })).toContainText(
     /Com essa compra, em .* suas prestações chegam a 34% da aposentadoria\./,
   );
 });

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  appendDigit,
   centsToInput,
   formatBRL,
   parseBRL,
+  removeLastDigit,
   percentOf,
   splitCents,
   sumCents,
@@ -84,5 +86,24 @@ describe('helpers', () => {
   it('percentOf rounds down', () => {
     expect(percentOf(42000, 50000)).toBe(84);
     expect(percentOf(1, 0)).toBe(0);
+  });
+});
+
+describe('number pad', () => {
+  it('pushes each number in from the right, like a bank app', () => {
+    const typed = [5, 0, 0, 0].reduce(appendDigit, 0);
+    expect(typed).toBe(5000);
+    expect(formatBRL(typed)).toBe('R$ 50,00');
+  });
+
+  it('erases the last number', () => {
+    expect(removeLastDigit(5000)).toBe(500);
+    expect(removeLastDigit(7)).toBe(0);
+    expect(removeLastDigit(0)).toBe(0);
+  });
+
+  it('ignores numbers past R$ 999.999,99', () => {
+    expect(appendDigit(99_999_999, 1)).toBe(99_999_999);
+    expect(appendDigit(9_999_999, 9)).toBe(99_999_999);
   });
 });

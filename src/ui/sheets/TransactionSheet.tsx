@@ -1,14 +1,15 @@
 import { useState } from 'preact/hooks';
-import { sortedCategories } from '../../domain/categories';
+import { categoriesByUse } from '../../domain/categories';
 import { invoiceMonthFor } from '../../domain/card';
 import { formatDateBR, formatMonthBR, isISODate } from '../../domain/dates';
 import { isHeavy, worstMonthWith } from '../../domain/debts';
 import { formatBRL, splitCents, type Cents } from '../../domain/money';
-import type { PaymentMethod, Transaction, TransactionType } from '../../domain/types';
+import type { Id, PaymentMethod, Transaction, TransactionType } from '../../domain/types';
 import {
   addTransaction,
   currentMonth,
   deleteTransaction,
+  discardTransaction,
   showToast,
   snapshot,
   today,
@@ -16,9 +17,9 @@ import {
 } from '../../state/store';
 import { fill } from '../../rules/engine';
 import { RULES } from '../../rules/rules.config';
+import { AmountPad } from '../components/AmountPad';
 import { CategoryGrid } from '../components/CategoryGrid';
 import { Choices } from '../components/Choices';
-import { MoneyInput } from '../components/MoneyInput';
 import type { IconName } from '../components/icons';
 import { Sheet } from './Sheet';
 import { closeSheet, confirmAction } from './state';
@@ -26,6 +27,8 @@ import { closeSheet, confirmAction } from './state';
 interface Props {
   type: TransactionType;
   tx?: Transaction;
+  /** "Anotar compra no cartão" opens the sheet with the card already chosen. */
+  card?: Id;
 }
 
 const METHODS: { value: PaymentMethod; label: string; icon: IconName }[] = [
@@ -35,19 +38,28 @@ const METHODS: { value: PaymentMethod; label: string; icon: IconName }[] = [
   { value: 'card', label: 'Cartão de crédito', icon: 'card' },
 ];
 
-/** "Gastei" and "Recebi": at most 3 visible fields; date and payment method under "Mais opções". */
-export function TransactionSheet({ type, tx }: Props) {
+const AMOUNT_MISSING = 'Toque nos números para digitar o valor.';
+
+/**
+ * "Gastei" and "Recebi": the amount on a number pad, the category, and the button. Description,
+ * date and payment method wait under "Mais opções".
+ */
+export function TransactionSheet({ type, tx, card: presetCard }: Props) {
   const s = snapshot.value;
-  const categories = sortedCategories(s.categories, type);
+  const [categories] = useState(() =>
+    categoriesByUse(s.categories, s.transactions, type, today.value),
+  );
   const cards = s.cards.filter((c) => !c.deletedAt);
   const isExpense = type === 'expense';
 
-  const [cents, setCents] = useState<Cents | null>(tx?.amountCents ?? null);
+  const [cents, setCents] = useState<Cents>(tx?.amountCents ?? 0);
   const [description, setDescription] = useState(tx?.description ?? '');
   const [categoryId, setCategoryId] = useState(tx?.categoryId ?? categories[0]?.id ?? 'outros');
   const [date, setDate] = useState(tx?.date ?? today.value);
-  const [method, setMethod] = useState<PaymentMethod>(tx?.method ?? (isExpense ? 'cash' : 'pix'));
-  const [cardId, setCardId] = useState(tx?.cardId ?? cards[0]?.id ?? '');
+  const [method, setMethod] = useState<PaymentMethod>(
+    tx?.method ?? (presetCard ? 'card' : isExpense ? 'cash' : 'pix'),
+  );
+  const [cardId, setCardId] = useState(tx?.cardId ?? presetCard ?? cards[0]?.id ?? '');
   const [installments, setInstallments] = useState(tx?.installments ?? 1);
   const [error, setError] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
@@ -80,9 +92,8 @@ export function TransactionSheet({ type, tx }: Props) {
   const save = (e: Event) => {
     e.preventDefault();
     setTried(true);
-    if (cents === null) {
-      setError('Digite o valor, por exemplo 50,00');
-      document.getElementById('tx-amount')?.focus();
+    if (cents <= 0) {
+      setError(AMOUNT_MISSING);
       return;
     }
     if (!isISODate(date)) {
@@ -108,9 +119,14 @@ export function TransactionSheet({ type, tx }: Props) {
       updateTransaction({ ...tx, ...data });
       showToast('Alterações guardadas.');
     } else {
-      addTransaction(data);
-      const what = isExpense ? 'Gasto' : 'Recebimento';
-      showToast(`${what} de ${formatBRL(cents)} anotado.`);
+      const item = addTransaction(data);
+      const what = isExpense ? 'Gasto anotado' : 'Recebimento anotado';
+      showToast(`${what}: ${formatBRL(cents)} em ${category?.name ?? 'Outros'}.`, () => {
+        discardTransaction(item.id);
+        showToast(
+          isExpense ? 'Pronto, o gasto foi desfeito.' : 'Pronto, o recebimento foi desfeito.',
+        );
+      });
     }
     closeSheet();
   };
@@ -118,33 +134,41 @@ export function TransactionSheet({ type, tx }: Props) {
   return (
     <Sheet title={title}>
       <form class="stack" onSubmit={save} noValidate>
-        <MoneyInput
+        <AmountPad
           id="tx-amount"
           label={isExpense ? 'Quanto você gastou?' : 'Quanto você recebeu?'}
-          initialCents={tx?.amountCents}
+          cents={cents}
           onChange={(v) => {
             setCents(v);
-            if (tried) setError(v === null ? 'Digite o valor, por exemplo 50,00' : null);
+            if (tried) setError(v > 0 ? null : AMOUNT_MISSING);
           }}
-          error={tried ? error : null}
-          autoFocus={!tx}
+          error={tried && cents <= 0 ? error : null}
         />
-        <div class="field">
-          <label for="tx-desc">{isExpense ? 'Com o quê?' : 'De onde veio?'}</label>
-          <input
-            id="tx-desc"
-            class="input"
-            maxLength={60}
-            placeholder={isExpense ? 'Ex.: remédio da pressão' : 'Ex.: presente da filha'}
-            value={description}
-            onInput={(e) => setDescription((e.currentTarget as HTMLInputElement).value)}
-          />
-        </div>
-        <CategoryGrid categories={categories} value={categoryId} onChange={setCategoryId} />
+        <CategoryGrid
+          categories={categories}
+          value={categoryId}
+          onChange={setCategoryId}
+          label={isExpense ? 'Com o quê?' : 'De onde veio?'}
+          firstCount={6}
+        />
 
-        <details class="more" open={!!tx && (tx.method === 'card' || tx.date !== today.value)}>
-          <summary>Mais opções (data{isExpense ? ' e forma de pagamento' : ''})</summary>
+        <details
+          class="more"
+          open={!!presetCard || (!!tx && (tx.method === 'card' || tx.date !== today.value))}
+        >
+          <summary>Mais opções (descrição, data{isExpense ? ' e forma de pagamento' : ''})</summary>
           <div class="stack">
+            <div class="field">
+              <label for="tx-desc">Descrição (se quiser)</label>
+              <input
+                id="tx-desc"
+                class="input"
+                maxLength={60}
+                placeholder={isExpense ? 'Ex.: remédio da pressão' : 'Ex.: presente da filha'}
+                value={description}
+                onInput={(e) => setDescription((e.currentTarget as HTMLInputElement).value)}
+              />
+            </div>
             <div class="field">
               <label for="tx-date">Data</label>
               <input
@@ -209,14 +233,11 @@ export function TransactionSheet({ type, tx }: Props) {
             {debtWarning}
           </p>
         )}
-        {tried && error && cents !== null && (
+        {tried && error && cents > 0 && (
           <p class="error" role="alert">
             {error}
           </p>
         )}
-        <button type="submit" class="btn btn-primary btn-block">
-          {tx ? 'Guardar alterações' : isExpense ? 'Anotar gasto' : 'Anotar recebimento'}
-        </button>
         {tx && (
           <button
             type="button"
@@ -234,6 +255,11 @@ export function TransactionSheet({ type, tx }: Props) {
             Apagar lançamento
           </button>
         )}
+        <div class="sheet-footer">
+          <button type="submit" class="btn btn-primary btn-block btn-lg">
+            {tx ? 'Guardar alterações' : isExpense ? 'Anotar gasto' : 'Anotar recebimento'}
+          </button>
+        </div>
       </form>
     </Sheet>
   );

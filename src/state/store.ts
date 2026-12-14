@@ -133,6 +133,12 @@ export function addTransaction(input: TransactionInput): Transaction {
   return item;
 }
 
+/** "Desfazer" right after "Anotar": the entry goes away without a second message to undo. */
+export function discardTransaction(id: Id) {
+  const current = snapshot.value.transactions.find((t) => t.id === id);
+  if (current) updateTransaction({ ...current, deletedAt: nowIso() });
+}
+
 export function updateTransaction(item: Transaction) {
   const s = snapshot.value;
   commit({ ...s, transactions: s.transactions.map((t) => (t.id === item.id ? item : t)) }, (r) =>

@@ -155,7 +155,7 @@
     56px
   ); /* WCAG 2.5.5 and the brief: never below 56px, more with larger letters */
   --tap-sm: max(3rem, 56px);
-  --key-height: max(3.5rem, 56px);
+  --key-height: max(3rem, 56px);
   --tabbar-height: 4.5rem;
   --content-max: 36rem;
   --gutter: clamp(

@@ -3,7 +3,7 @@ import type { BillView } from '../../domain/bills';
 import type { Bill, Card, Id, Income, Transaction } from '../../domain/types';
 
 export type SheetState =
-  | { kind: 'expense'; tx?: Transaction }
+  | { kind: 'expense'; tx?: Transaction; card?: Id }
   | { kind: 'income'; tx?: Transaction }
   | { kind: 'pay' }
   | { kind: 'payBill'; view: BillView }

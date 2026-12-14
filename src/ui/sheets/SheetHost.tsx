@@ -13,7 +13,9 @@ export function SheetHost() {
   if (!s) return null;
   switch (s.kind) {
     case 'expense':
-      return <TransactionSheet key={`e-${s.tx?.id ?? 'new'}`} type="expense" tx={s.tx} />;
+      return (
+        <TransactionSheet key={`e-${s.tx?.id ?? 'new'}`} type="expense" tx={s.tx} card={s.card} />
+      );
     case 'income':
       return <TransactionSheet key={`i-${s.tx?.id ?? 'new'}`} type="income" tx={s.tx} />;
     case 'pay':

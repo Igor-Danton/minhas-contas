@@ -688,7 +688,7 @@ button.bill-main {
 }
 .category-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
   gap: var(--space-2);
 }
 .category-grid .choice {
@@ -699,6 +699,87 @@ button.bill-main {
 .category-grid .icon {
   width: 1.6em;
   height: 1.6em;
+}
+
+/* ================= Number pad ================= */
+.amount-pad {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+/* The amount is written on a strip of the same notebook paper as the "Sobrou" page. */
+.amount-display {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) var(--space-4) var(--space-2) calc(var(--margin-inset) + var(--space-3));
+  background: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-page);
+}
+.amount-display::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--margin-inset);
+  border-left: 2px solid var(--color-margin);
+}
+.amount-display-error {
+  border: var(--border-control) solid var(--color-danger-text);
+}
+.amount-label {
+  font-weight: var(--weight-bold);
+  color: var(--color-text-muted);
+}
+.amount-value {
+  font-size: min(var(--text-display), 11vw);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  text-align: right;
+  color: var(--color-hero-amount);
+}
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.key {
+  min-height: var(--key-height);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-field);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.key:active {
+  background: var(--color-primary-soft);
+}
+.key-small {
+  font-size: var(--text-sm);
+  color: var(--color-primary);
+}
+:root[data-contrast='high'] .key {
+  border: var(--border-control) solid currentColor;
+}
+
+/* The main button of a sheet stays in reach while the rest scrolls. */
+.sheet-footer {
+  position: sticky;
+  bottom: calc(-1 * (var(--space-5) + env(safe-area-inset-bottom)));
+  z-index: 1;
+  padding: var(--space-3) var(--gutter) calc(var(--space-5) + env(safe-area-inset-bottom));
+  margin: 0 calc(var(--gutter) * -1) calc(-1 * (var(--space-5) + env(safe-area-inset-bottom)));
+  background: var(--color-bg);
+  border-top: var(--border-thin) solid var(--color-border);
 }
 
 .toggle {
