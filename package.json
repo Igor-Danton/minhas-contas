@@ -1,6 +1,6 @@
 {
   "name": "minhas-contas",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Organizador financeiro simples para a terceira idade (PWA, offline, sem servidor).",
   "license": "MIT",
