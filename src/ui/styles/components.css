@@ -525,35 +525,6 @@ button.bill-main {
   border-radius: var(--radius-pill);
 }
 
-.badge {
-  display: inline-block;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-chip);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  white-space: nowrap;
-}
-.badge-paid {
-  color: var(--color-ok-text);
-  background: var(--color-ok-bg);
-}
-.badge-overdue {
-  color: var(--color-danger-text);
-  background: var(--color-danger-bg);
-}
-.badge-soon,
-.badge-today {
-  color: var(--color-warn-text);
-  background: var(--color-warn-bg);
-}
-.badge-pending {
-  color: var(--color-text-muted);
-  background: var(--color-surface-sunken);
-}
-:root[data-contrast='high'] .badge {
-  border: var(--border-thin) solid currentColor;
-}
-
 /* ================= Alerts ================= */
 .alert {
   border-radius: var(--radius-row);
@@ -868,12 +839,15 @@ details.more[open] > summary {
 }
 .month-switch .label {
   font-weight: var(--weight-bold);
+  font-size: var(--text-md);
   text-align: center;
   flex: 1;
+  min-width: 0;
 }
 .month-switch .btn {
-  min-width: var(--tap);
-  padding: var(--space-2);
+  flex: none;
+  width: var(--tap);
+  padding: 0;
 }
 
 /* ================= Progress ================= */

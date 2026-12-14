@@ -34,7 +34,7 @@ test('Gastei, Recebi e Paguei atualizam o saldo na hora, sem recarregar', async 
   await expect(balance(page)).toContainText('R$ 950,00');
 
   await page.getByRole('link', { name: 'Contas' }).click();
-  await page.getByRole('button', { name: 'Nova conta' }).click();
+  await page.getByRole('button', { name: 'Cadastrar a primeira conta' }).click();
   await page.getByLabel('Nome da conta').fill('Luz');
   await page.getByLabel('Valor', { exact: true }).fill('120,00');
   await page.getByRole('button', { name: 'Cadastrar conta' }).click();
