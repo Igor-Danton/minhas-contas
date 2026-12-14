@@ -164,7 +164,7 @@
     24px
   ); /* page side margin: grows with the screen, not with the letter size */
   --icon-md: 1.4em;
-  --date-tile: 3.25rem;
+  --date-tile: 3rem;
 
   /* ---- Motion: only as an answer to something the person did ---- */
   --duration-fast: 120ms;

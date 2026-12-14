@@ -248,7 +248,7 @@ test('guardei lowers the balance', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Início' }).click();
   await expect(balance).toContainText('R$ 900,00');
-  await expect(balance).toContainText('guardou');
+  await expect(balance).toContainText('Guardou');
 });
 
 test('editing a debt from Contas keeps its installments', async ({ page }) => {

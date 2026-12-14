@@ -54,37 +54,39 @@
   cursor: pointer;
 }
 
-/* ================= Balance (hero) ================= */
+/* ================= "Sobrou" page (hero) =================
+   A page of the account book: ruled lines, a red margin, the amount written in blue ink. */
 .balance {
+  position: relative;
   border-radius: var(--radius-page);
   border: var(--border-thin) solid var(--color-hero-border);
-  padding: var(--space-5);
+  padding: var(--space-3) var(--space-4) var(--space-4) calc(var(--margin-inset) + var(--space-3));
   color: var(--color-hero-text);
   background: var(--color-hero-bg);
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+}
+.balance::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--margin-inset);
+  border-left: 2px solid var(--color-margin);
 }
 .balance :focus-visible {
   outline-color: var(--color-hero-focus);
 }
-.balance-top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-}
 .balance-label {
-  font-weight: var(--weight-semibold);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
   color: var(--color-hero-muted);
-  white-space: nowrap;
 }
 .balance-value {
-  font-size: var(--text-display);
+  font-size: min(var(--text-display), 12.5vw);
   font-weight: var(--weight-bold);
-  letter-spacing: -0.02em;
   line-height: var(--leading-tight);
+  color: var(--color-hero-amount);
   margin: var(--space-1) 0 var(--space-2);
   overflow-wrap: anywhere;
 }
@@ -93,37 +95,66 @@
 .balance-value .num {
   white-space: normal;
 }
-.eye .icon {
-  width: 1.2em;
-  height: 1.2em;
-}
 .balance-value.negative {
   color: var(--color-hero-negative);
 }
-.balance-detail {
-  font-size: var(--text-sm);
+/* Ruled lines: one under each line of the page, so a line that wraps keeps its own rule. */
+.balance-lines {
+  margin: 0;
+  border-top: var(--border-thin) solid var(--color-rule);
+}
+.balance-line {
+  border-bottom: var(--border-thin) solid var(--color-rule);
+  min-height: var(--rule-gap);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+.balance-line dt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--color-hero-muted);
 }
-.balance-detail .in,
-.balance-detail .out {
+.balance-line dd {
+  margin: 0;
+  font-weight: var(--weight-bold);
+}
+.balance-after {
+  margin-top: var(--space-3);
+  color: var(--color-hero-muted);
+}
+.balance-after strong {
   color: var(--color-hero-text);
-  font-weight: var(--weight-semibold);
+}
+.home-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+.home-head p {
+  grid-column: 1 / -1;
 }
 .eye {
   min-height: var(--tap-sm);
-  margin-left: auto;
-  margin-right: calc(var(--space-2) * -1);
-  padding: 0 var(--space-3) 0 var(--space-2);
+  padding: 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-hero-control);
-  color: var(--color-hero-text);
+  color: var(--color-primary);
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
   cursor: pointer;
+}
+:root[data-contrast='high'] .eye {
+  border: var(--border-control) solid currentColor;
 }
 
 /* ================= Buttons ================= */
@@ -179,44 +210,37 @@
   transform: none;
 }
 
-/* Quick actions: bank-style tiles under the balance. */
+/* Quick actions: three large buttons, "Gastei" filled because it is the most used. */
 .quick {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 .quick-action {
-  min-height: calc(var(--tap) * 1.75);
-  padding: var(--space-3) var(--space-2);
-  border: var(--border-thin) solid var(--color-border);
+  min-height: calc(var(--tap) * 1.6);
+  padding: var(--space-2) var(--space-1);
+  border: var(--border-control) solid var(--color-primary);
   border-radius: var(--radius-button);
   background: var(--color-surface);
-  color: var(--color-text);
-  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+  font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
   text-align: center;
+  overflow-wrap: anywhere;
   cursor: pointer;
-  transition:
-    border-color var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out);
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 .quick-action:active {
-  transform: scale(0.98);
-  border-color: var(--color-primary);
+  transform: scale(0.97);
 }
-.quick-icon {
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-  display: grid;
-  place-items: center;
+.quick-action-main {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 /* ================= Cards, rows, lists ================= */
@@ -254,6 +278,11 @@
   font-weight: var(--weight-bold);
   font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
+}
+.totals-note {
+  border-top: var(--border-thin) solid var(--color-border);
+  padding-top: var(--space-3);
+  color: var(--color-text-muted);
 }
 
 .list {
@@ -370,6 +399,130 @@ button.row:active {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   margin-top: var(--space-2);
+}
+
+/* ================= Bills: date tile + name + one action ================= */
+.bill-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  container-type: inline-size;
+}
+.bill {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  background: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-row);
+}
+.bill-overdue {
+  border-color: var(--color-danger-text);
+  border-width: var(--border-control);
+}
+.bill-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+}
+button.bill-main {
+  cursor: pointer;
+  border-radius: var(--radius-field);
+}
+.bill-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: var(--leading-tight);
+  gap: 2px;
+}
+.bill-name {
+  font-weight: var(--weight-bold);
+  overflow-wrap: break-word;
+}
+.bill-value {
+  font-weight: var(--weight-bold);
+}
+.bill-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.bill-overdue .bill-state {
+  color: var(--color-danger-text);
+  font-weight: var(--weight-bold);
+}
+.bill-today .bill-state,
+.bill-soon .bill-state {
+  color: var(--color-warn-text);
+  font-weight: var(--weight-bold);
+}
+.bill-paid .bill-state {
+  color: var(--color-ok-text);
+}
+.bill-action {
+  padding-inline: var(--space-3);
+}
+/* Small phone with large letters: the button goes under the name, full width. */
+@container (max-width: 16rem) {
+  .bill {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The due day as a small calendar page. Each state has its own shape, not only a color. */
+.date-tile {
+  flex: none;
+  width: var(--date-tile);
+  min-height: var(--date-tile);
+  border-radius: var(--radius-field);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  gap: 2px;
+}
+.date-tile-day {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+.date-tile-month {
+  font-size: var(--text-sm);
+}
+.date-tile-pending {
+  border: var(--border-control) dashed var(--color-border-strong);
+  color: var(--color-text);
+}
+.date-tile-today,
+.date-tile-soon {
+  background: var(--color-warn-bg);
+  color: var(--color-warn-text);
+  border: var(--border-control) solid var(--color-warn-text);
+}
+.date-tile-overdue {
+  background: var(--color-danger-text);
+  color: var(--color-on-danger);
+}
+.date-tile-paid {
+  background: var(--color-ok-bg);
+  color: var(--color-ok-text);
+  border-radius: var(--radius-pill);
 }
 
 .badge {
