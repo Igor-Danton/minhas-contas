@@ -67,8 +67,20 @@ export function Home() {
           <Money cents={sum.leftCents} />
         </p>
         <p class="balance-detail">
-          Entrou <Money cents={sum.incomeCents} /> e saiu <Money cents={sum.expenseCents} /> em{' '}
-          {formatMonthBR(sum.month)}.
+          Entrou <Money cents={sum.incomeCents} /> e saiu <Money cents={sum.expenseCents} />
+          {sum.savedCents > 0 && (
+            <>
+              {' '}
+              e guardou <Money cents={sum.savedCents} />
+            </>
+          )}
+          {sum.savedCents < 0 && (
+            <>
+              {' '}
+              e tirou <Money cents={-sum.savedCents} /> das metas
+            </>
+          )}{' '}
+          em {formatMonthBR(sum.month)}.
         </p>
         {sum.bills.remainingCents > 0 || sum.pendingIncomeCents > 0 ? (
           <p class="balance-detail">

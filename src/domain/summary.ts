@@ -14,7 +14,9 @@ export interface MonthSummary {
   /** Card invoices due in the month. */
   invoiceCents: Cents;
   expenseCents: Cents;
-  /** "Sobrou este mês" = income - (cash expenses + invoices due this month). */
+  /** Net goal movements dated in the month (guardei positive, usei negative). */
+  savedCents: Cents;
+  /** "Sobrou este mês" = income - (cash expenses + invoices due) - saved. */
   leftCents: Cents;
   bills: BillTotals;
   billViews: BillView[];
@@ -36,7 +38,12 @@ export function monthSummary(snapshot: Snapshot, month: YearMonth, today: ISODat
   );
   const invoiceCents = invoicesTotal(snapshot.cards, month, snapshot.transactions);
   const expenseCents = cashExpenseCents + invoiceCents;
-  const leftCents = incomeCents - expenseCents;
+  const savedCents = sumCents(
+    snapshot.goalMovements
+      .filter((m) => !m.deletedAt && monthOf(m.date) === month)
+      .map((m) => m.amountCents),
+  );
+  const leftCents = incomeCents - expenseCents - savedCents;
   const billViews = billViewsForMonth(snapshot, month, today);
   const bills = billTotals(billViews);
   const pending = pendingIncomeCents(snapshot.incomes, snapshot.transactions, month);
@@ -46,6 +53,7 @@ export function monthSummary(snapshot: Snapshot, month: YearMonth, today: ISODat
     cashExpenseCents,
     invoiceCents,
     expenseCents,
+    savedCents,
     leftCents,
     bills,
     billViews,

@@ -4,13 +4,17 @@ import { MemoryRepository } from '../data/memory';
 import type { Repository } from '../data/repository';
 import type { BillView } from '../domain/bills';
 import { diffDays, monthOf, todayISO, type ISODate } from '../domain/dates';
+import { goalBalance } from '../domain/goals';
 import { dueIncomeTransactions } from '../domain/incomes';
 import type { Cents } from '../domain/money';
 import { monthSummary } from '../domain/summary';
 import type {
+  Goal,
+  GoalMovement,
   Bill,
   BillOccurrence,
   Card,
+  Features,
   Id,
   Income,
   Settings,
@@ -297,6 +301,97 @@ export function setCategoryLimit(categoryId: Id, cents: Cents | undefined) {
   );
 }
 
+/** Sets every suggested limit in one write, so a single "Desfazer" restores them all. */
+export function applyLimits(limits: Map<Id, Cents>) {
+  const s = snapshot.value;
+  const before = s.categories.filter((c) => limits.has(c.id));
+  if (before.length === 0) return;
+  const after = before.map((c) => ({ ...c, monthlyLimitCents: limits.get(c.id) }));
+  const replace = (items: typeof before) => {
+    const byId = new Map(items.map((c) => [c.id, c]));
+    return snapshot.value.categories.map((c) => byId.get(c.id) ?? c);
+  };
+  commit({ ...s, categories: replace(after) }, (r) => r.putMany('categories', after));
+  showToast('Limites atualizados.', () =>
+    commit({ ...snapshot.value, categories: replace(before) }, (r) =>
+      r.putMany('categories', before),
+    ),
+  );
+}
+
+// ---------- Goals ----------
+
+export function saveGoal(goal: Goal) {
+  const s = snapshot.value;
+  const exists = s.goals.some((g) => g.id === goal.id);
+  commit(
+    {
+      ...s,
+      goals: exists ? s.goals.map((g) => (g.id === goal.id ? goal : g)) : [...s.goals, goal],
+    },
+    (r) => r.put('goals', goal),
+  );
+}
+
+/** Positive = "guardei", negative = "usei". Refuses to take out more than the balance. */
+export function moveToGoal(goalId: Id, cents: Cents): 'ok' | 'not-enough' {
+  const s = snapshot.value;
+  if (cents === 0 || !s.goals.some((g) => g.id === goalId && !g.deletedAt)) return 'not-enough';
+  if (goalBalance(s.goalMovements, goalId) + cents < 0) return 'not-enough';
+  const movement: GoalMovement = { id: newId(), goalId, amountCents: cents, date: today.value };
+  commit({ ...s, goalMovements: [...s.goalMovements, movement] }, (r) =>
+    r.put('goalMovements', movement),
+  );
+  showToast(cents > 0 ? 'Guardado na meta.' : 'Retirado da meta.', () => {
+    const now = snapshot.value;
+    commit({ ...now, goalMovements: now.goalMovements.filter((m) => m.id !== movement.id) }, (r) =>
+      r.remove('goalMovements', movement.id),
+    );
+  });
+  return 'ok';
+}
+
+/**
+ * Objectives only. Money still saved goes back to this month's Sobrou through a negative
+ * movement dated today, so past months never change. One write, one undo.
+ */
+export function deleteGoal(id: Id) {
+  const s = snapshot.value;
+  const goal = s.goals.find((g) => g.id === id);
+  if (!goal || goal.kind === 'reserve') return;
+  const balance = goalBalance(s.goalMovements, id);
+  const movement: GoalMovement | null =
+    balance > 0 ? { id: newId(), goalId: id, amountCents: -balance, date: today.value } : null;
+  const deleted: Goal = { ...goal, deletedAt: nowIso() };
+  commit(
+    {
+      ...s,
+      goals: s.goals.map((g) => (g.id === id ? deleted : g)),
+      goalMovements: movement ? [...s.goalMovements, movement] : s.goalMovements,
+    },
+    async (r) => {
+      await r.put('goals', deleted);
+      if (movement) await r.put('goalMovements', movement);
+    },
+  );
+  showToast(`Meta "${goal.name}" apagada.`, () => {
+    const now = snapshot.value;
+    commit(
+      {
+        ...now,
+        goals: now.goals.map((g) => (g.id === id ? goal : g)),
+        goalMovements: movement
+          ? now.goalMovements.filter((m) => m.id !== movement.id)
+          : now.goalMovements,
+      },
+      async (r) => {
+        await r.put('goals', goal);
+        if (movement) await r.remove('goalMovements', movement.id);
+      },
+    );
+  });
+}
+
 export function updateSettings(patch: Partial<Settings>) {
   const s = snapshot.value;
   const next = { ...s.settings, ...patch };
@@ -304,6 +399,10 @@ export function updateSettings(patch: Partial<Settings>) {
     if (patch[key] === undefined) delete next[key];
   }
   commit({ ...s, settings: next }, (r) => r.saveSettings(next));
+}
+
+export function setFeature(key: keyof Features, on: boolean) {
+  updateSettings({ features: { ...snapshot.value.settings.features, [key]: on } });
 }
 
 // ---------- Backup, restore and view mode ----------
