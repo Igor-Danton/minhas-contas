@@ -1,8 +1,15 @@
 import { useState } from 'preact/hooks';
-import { addMonths, isYearMonth, monthName, type YearMonth } from '../../domain/dates';
+import { addMonths, isYearMonth, monthDiff, monthName, type YearMonth } from '../../domain/dates';
 import { formatBRL, type Cents } from '../../domain/money';
 import type { Income, IncomeType } from '../../domain/types';
-import { currentMonth, deleteIncome, newId, saveIncome, showToast } from '../../state/store';
+import {
+  currentMonth,
+  deleteIncome,
+  newId,
+  saveIncome,
+  settings,
+  showToast,
+} from '../../state/store';
 import { Choices } from '../components/Choices';
 import { MoneyInput } from '../components/MoneyInput';
 import type { IconName } from '../components/icons';
@@ -44,8 +51,12 @@ export function IncomeSheet({ income }: { income?: Income }) {
   const [hasLoan, setHasLoan] = useState(!!consignado);
   const [loan, setLoan] = useState<Cents | null>(consignado?.amountCents ?? null);
   const [loanUntil, setLoanUntil] = useState<YearMonth | ''>(consignado?.untilMonth ?? '');
+  const [loanTotal, setLoanTotal] = useState(
+    consignado?.totalInstallments ? String(consignado.totalInstallments) : '',
+  );
   const [errors, setErrors] = useState<{
     gross?: string;
+    loanTotal?: string;
     loan?: string;
     name?: string;
     months?: string;
@@ -57,17 +68,33 @@ export function IncomeSheet({ income }: { income?: Income }) {
     if (!income && preset) setName(preset.name);
   };
 
+  const loanTotalError = (): string | undefined => {
+    const text = loanTotal.trim();
+    if (!hasLoan || text === '') return undefined;
+    if (!/^[1-9]\d{0,2}$/.test(text)) return 'Digite só o número de parcelas, por exemplo 48';
+    if (
+      settings.value.features.debts &&
+      isYearMonth(loanUntil) &&
+      Number(text) < monthDiff(currentMonth.value, loanUntil) + 1
+    ) {
+      return 'O total de parcelas não bate com o último mês do desconto.';
+    }
+    return undefined;
+  };
+
   const save = (e: Event) => {
     e.preventDefault();
     const next = {
       name: name.trim() ? undefined : 'Escreva um nome, por exemplo Aposentadoria',
       gross: gross === null ? 'Digite o valor, por exemplo 2.500,00' : undefined,
       loan: hasLoan && loan === null ? 'Digite o valor do desconto, por exemplo 400,00' : undefined,
+      loanTotal: loanTotalError(),
       months:
         type === 'thirteenth' && months.length === 0 ? 'Escolha em que meses o 13º cai' : undefined,
     };
     setErrors(next);
-    if (next.name || next.gross || next.loan || next.months || gross === null) return;
+    if (next.name || next.gross || next.loan || next.loanTotal || next.months || gross === null)
+      return;
     const preset = TYPES.find((t) => t.value === type)!;
     saveIncome({
       id: income?.id ?? newId(),
@@ -83,6 +110,7 @@ export function IncomeSheet({ income }: { income?: Income }) {
                 name: 'Empréstimo consignado',
                 amountCents: loan,
                 untilMonth: isYearMonth(loanUntil) ? loanUntil : undefined,
+                totalInstallments: loanTotal.trim() !== '' ? Number(loanTotal) : undefined,
               },
             ]
           : [],
@@ -201,6 +229,30 @@ export function IncomeSheet({ income }: { income?: Income }) {
                 ))}
               </select>
             </div>
+            {settings.value.features.debts && (
+              <div class="field">
+                <label for="income-loan-total">Total de parcelas do consignado</label>
+                <span id="income-loan-total-hint" class="hint">
+                  Opcional. Com o último mês, mostra "Parcela X de Y" em Dívidas.
+                </span>
+                <input
+                  id="income-loan-total"
+                  class="input num"
+                  inputMode="numeric"
+                  maxLength={3}
+                  placeholder="Ex.: 84"
+                  value={loanTotal}
+                  aria-describedby="income-loan-total-hint"
+                  aria-invalid={errors.loanTotal ? 'true' : undefined}
+                  onInput={(e) => setLoanTotal((e.currentTarget as HTMLInputElement).value)}
+                />
+                {errors.loanTotal && (
+                  <span class="error" role="alert">
+                    {errors.loanTotal}
+                  </span>
+                )}
+              </div>
+            )}
           </>
         )}
         {net !== null && (

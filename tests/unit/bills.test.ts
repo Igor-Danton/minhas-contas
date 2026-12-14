@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  billLastMonth,
   billStatus,
   billTotals,
   billViewsForMonth,
+  installmentNumber,
   upcomingAndOverdue,
 } from '../../src/domain/bills';
 import { bill, emptySnapshot } from './fixtures';
@@ -87,5 +89,48 @@ describe('bills (critério 3.2)', () => {
     const list = upcomingAndOverdue(snapshot, '2026-03-30', 7);
     // February (previous month) overdue, March overdue, April 2 upcoming; January ignored.
     expect(list.map((v) => v.month)).toEqual(['2026-02', '2026-03', '2026-04']);
+  });
+});
+
+describe('bills with installments', () => {
+  const crediario = bill({
+    name: 'Crediário',
+    amountCents: 18200,
+    dueDay: 10,
+    startMonth: '2026-12',
+    installments: { total: 10, first: 4 },
+  });
+
+  it('debt starting at installment 4 of 10 ends 6 months later', () => {
+    expect(billLastMonth(crediario)).toBe('2027-06');
+    expect(installmentNumber(crediario, '2027-02')).toBe(6);
+  });
+
+  it('debt shows in its months only', () => {
+    const snapshot = emptySnapshot({ bills: [crediario] });
+    expect(billViewsForMonth(snapshot, '2026-11', '2026-12-01')).toHaveLength(0);
+    expect(billViewsForMonth(snapshot, '2027-06', '2026-12-01')).toHaveLength(1);
+    expect(billViewsForMonth(snapshot, '2027-07', '2026-12-01')).toHaveLength(0);
+  });
+
+  it('deleted debt keeps paid occurrences', () => {
+    const deleted = { ...crediario, deletedAt: '2027-01-05' };
+    const snapshot = emptySnapshot({
+      bills: [deleted],
+      billOccurrences: [
+        {
+          id: 'o1',
+          billId: crediario.id,
+          month: '2026-12',
+          expectedCents: 18200,
+          paidCents: 18200,
+          paidAt: '2026-12-10',
+        },
+      ],
+    });
+    const december = billViewsForMonth(snapshot, '2026-12', '2027-01-10');
+    expect(december).toHaveLength(1);
+    expect(december[0]?.status).toBe('paid');
+    expect(billViewsForMonth(snapshot, '2027-01', '2027-01-10')).toHaveLength(0);
   });
 });

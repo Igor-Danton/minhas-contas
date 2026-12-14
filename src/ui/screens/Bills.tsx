@@ -118,7 +118,13 @@ export function Bills() {
                     <button
                       type="button"
                       class="btn"
-                      onClick={() => openSheet({ kind: 'bill', bill: v.bill })}
+                      onClick={() =>
+                        openSheet(
+                          v.bill.installments
+                            ? { kind: 'debt', billId: v.bill.id }
+                            : { kind: 'bill', bill: v.bill },
+                        )
+                      }
                     >
                       Mudar ou apagar
                     </button>

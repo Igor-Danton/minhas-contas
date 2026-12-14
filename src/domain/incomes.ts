@@ -27,6 +27,11 @@ export function paysIn(income: Income, month: YearMonth): boolean {
   return income.months.includes(Number(month.slice(5, 7)));
 }
 
+/** Regular monthly income: paid every month, unlike the 13º or other seasonal ones. */
+export function isRegularMonthly(income: Income): boolean {
+  return !income.months || income.months.length === 0;
+}
+
 export function payDateFor(income: Income, month: YearMonth): ISODate {
   return dateInMonth(month, income.payDay);
 }

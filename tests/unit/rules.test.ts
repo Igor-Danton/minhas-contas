@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { evaluateAlerts, fill } from '../../src/rules/engine';
 import { RULES } from '../../src/rules/rules.config';
-import { bill, card, emptySnapshot, tx } from './fixtures';
+import { bill, card, emptySnapshot, pension, tx } from './fixtures';
 
 const byRule = (alerts: ReturnType<typeof evaluateAlerts>, rule: string) =>
   alerts.filter((a) => a.rule === rule);
@@ -103,6 +103,40 @@ describe('rules engine (critério 3.4)', () => {
     });
   });
 
+  describe('debtLoad', () => {
+    const withLoan = (amountCents: number, debts: boolean, income = true) => {
+      const snapshot = emptySnapshot({
+        incomes: income ? [pension({ deductions: [{ name: 'Consignado', amountCents }] })] : [],
+      });
+      snapshot.settings.features.debts = debts;
+      return byRule(evaluateAlerts(snapshot, '2026-03-10'), 'debtLoad');
+    };
+
+    it('warns above 30% of gross when debts feature is on', () => {
+      const [alert] = withLoan(90100, true);
+      expect(alert).toMatchObject({
+        id: 'debt-load:2026-03',
+        level: 'warning',
+        title: 'As prestações estão pesando',
+        reason: 'Este mês são R$ 901,00 em prestações, 31% da sua aposentadoria (R$ 3.000,00).',
+        suggestion:
+          'Antes de fazer uma compra parcelada ou um empréstimo novo, converse com alguém de confiança.',
+      });
+    });
+
+    it('silent when feature is off', () => {
+      expect(withLoan(150000, false)).toEqual([]);
+    });
+
+    it('silent at exactly 30%', () => {
+      expect(withLoan(90000, true)).toEqual([]);
+    });
+
+    it('silent without income', () => {
+      expect(withLoan(150000, true, false)).toEqual([]);
+    });
+  });
+
   it('spending well above the 3-month average', () => {
     const snapshot = emptySnapshot({
       transactions: [
@@ -169,5 +203,25 @@ describe('rules engine (critério 3.4)', () => {
 
   it('fill keeps unknown placeholders visible', () => {
     expect(fill('{a} e {b}', { a: '1' })).toBe('1 e {b}');
+  });
+
+  it('hidden values never show an amount in any alert text', () => {
+    const snapshot = emptySnapshot({
+      bills: [bill({ name: 'Luz', amountCents: 12000, dueDay: 5 })],
+      incomes: [pension({ deductions: [{ name: 'Consignado', amountCents: 150000 }] })],
+      transactions: [
+        tx({ type: 'income', amountCents: 100000, date: '2026-03-01' }),
+        tx({ amountCents: 42000, date: '2026-03-05', categoryId: 'mercado' }),
+      ],
+    });
+    snapshot.settings.features.debts = true;
+    snapshot.settings.hideValues = true;
+    snapshot.categories.find((c) => c.id === 'mercado')!.monthlyLimitCents = 50000;
+    const alerts = evaluateAlerts(snapshot, '2026-03-10');
+    expect(alerts.length).toBeGreaterThanOrEqual(3);
+    for (const a of alerts) {
+      expect(`${a.title} ${a.reason} ${a.suggestion}`).not.toMatch(/R\$\s?[\d.]+,\d{2}/);
+    }
+    expect(alerts.some((a) => a.reason.includes('R$ •••••'))).toBe(true);
   });
 });

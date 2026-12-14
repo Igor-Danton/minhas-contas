@@ -6,7 +6,7 @@ import { navigate } from '../router';
 import { Icon } from '../components/Icon';
 
 export function Reminders() {
-  const bills = activeBills(snapshot.value.bills);
+  const bills = activeBills(snapshot.value.bills, today.value);
   const exported = settings.value.calendarExportHash;
   const outdated = !!exported && exported !== billsFingerprint(snapshot.value.bills);
 

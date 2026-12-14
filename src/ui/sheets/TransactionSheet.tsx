@@ -1,16 +1,21 @@
 import { useState } from 'preact/hooks';
 import { sortedCategories } from '../../domain/categories';
-import { formatDateBR, isISODate } from '../../domain/dates';
+import { invoiceMonthFor } from '../../domain/card';
+import { formatDateBR, formatMonthBR, isISODate } from '../../domain/dates';
+import { isHeavy, worstMonthWith } from '../../domain/debts';
 import { formatBRL, splitCents, type Cents } from '../../domain/money';
 import type { PaymentMethod, Transaction, TransactionType } from '../../domain/types';
 import {
   addTransaction,
+  currentMonth,
   deleteTransaction,
   showToast,
   snapshot,
   today,
   updateTransaction,
 } from '../../state/store';
+import { fill } from '../../rules/engine';
+import { RULES } from '../../rules/rules.config';
 import { CategoryGrid } from '../components/CategoryGrid';
 import { Choices } from '../components/Choices';
 import { MoneyInput } from '../components/MoneyInput';
@@ -48,6 +53,22 @@ export function TransactionSheet({ type, tx }: Props) {
   const [tried, setTried] = useState(false);
 
   const usingCard = isExpense && method === 'card';
+  const card = cards.find((c) => c.id === cardId);
+  const heavy =
+    s.settings.features.debts && !tx && usingCard && card && cents && installments > 1
+      ? worstMonthWith(s, currentMonth.value, {
+          monthlyCents: Math.max(...splitCents(cents, installments)),
+          months: installments,
+          startMonth: invoiceMonthFor(date, card),
+        })
+      : null;
+  const debtWarning =
+    heavy && isHeavy(heavy.committedCents, heavy.grossCents)
+      ? fill(RULES.debtLoad.newDebtWarning, {
+          month: formatMonthBR(heavy.month),
+          percent: String(heavy.percent),
+        })
+      : null;
   const title = tx
     ? isExpense
       ? 'Mudar gasto'
@@ -183,6 +204,11 @@ export function TransactionSheet({ type, tx }: Props) {
           </div>
         </details>
 
+        {debtWarning && (
+          <p class="alert alert-warning" role="status">
+            {debtWarning}
+          </p>
+        )}
         {tried && error && cents !== null && (
           <p class="error" role="alert">
             {error}

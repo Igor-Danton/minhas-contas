@@ -1,4 +1,5 @@
 import { addMonths, dateInMonth, monthOf, type ISODate } from '../domain/dates';
+import { billLastMonth } from '../domain/bills';
 import { formatBRL } from '../domain/money';
 import type { Bill } from '../domain/types';
 
@@ -25,14 +26,24 @@ function fold(line: string): string {
   return parts.join('\r\n ');
 }
 
-export function activeBills(bills: readonly Bill[]): Bill[] {
-  return bills.filter((b) => b.active && !b.deletedAt);
+/** Bills that go to the calendar; with `today`, debts whose last installment is past are left out. */
+export function activeBills(bills: readonly Bill[], today?: ISODate): Bill[] {
+  return bills.filter((b) => {
+    if (!b.active || b.deletedAt) return false;
+    const last = billLastMonth(b);
+    return !today || !last || last >= monthOf(today);
+  });
 }
 
-/** Changes whenever a bill that goes to the calendar changes (name, day, value). */
+/** Changes whenever a bill that goes to the calendar changes (name, day, value, installments). */
 export function billsFingerprint(bills: readonly Bill[]): string {
   return activeBills(bills)
-    .map((b) => `${b.id}|${b.name}|${b.dueDay}|${b.amountCents}`)
+    .map((b) => {
+      const base = `${b.id}|${b.name}|${b.dueDay}|${b.amountCents}`;
+      // Plain bills keep the V1 format so an update does not flag old exports as outdated.
+      if (!b.installments) return base;
+      return `${base}|${b.installments.total}/${b.installments.first}/${b.startMonth}`;
+    })
     .sort()
     .join(';');
 }
@@ -54,11 +65,16 @@ export function billsToIcs(bills: readonly Bill[], today: ISODate, now: Date): s
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
   ];
-  for (const bill of activeBills(bills)) {
+  for (const bill of activeBills(bills, today)) {
     const thisMonth = dateInMonth(monthOf(today), bill.dueDay);
     const first =
       thisMonth >= today ? thisMonth : dateInMonth(addMonths(monthOf(today), 1), bill.dueDay);
-    const byMonthDay = bill.dueDay > 28 ? '-1' : String(bill.dueDay);
+    const endOfMonth = bill.dueDay > 28;
+    const byMonthDay = endOfMonth ? '-1' : String(bill.dueDay);
+    const lastMonth = billLastMonth(bill);
+    // With BYMONTHDAY=-1 the last reminder falls on the month's last day, so UNTIL must reach it.
+    const last = lastMonth ? dateInMonth(lastMonth, endOfMonth ? 31 : bill.dueDay) : undefined;
+    if (last && first > last) continue;
     const value =
       bill.kind === 'variable'
         ? `cerca de ${formatBRL(bill.amountCents)}`
@@ -68,7 +84,7 @@ export function billsToIcs(bills: readonly Bill[], today: ISODate, now: Date): s
       `UID:${bill.id}@minhas-contas`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(first)}`,
-      `RRULE:FREQ=MONTHLY;BYMONTHDAY=${byMonthDay}`,
+      `RRULE:FREQ=MONTHLY;BYMONTHDAY=${byMonthDay}${last ? `;UNTIL=${compact(last)}` : ''}`,
       `SUMMARY:${escapeText(`Pagar ${bill.name}`)}`,
       `DESCRIPTION:${escapeText(`Conta de ${bill.name}: ${value}. Depois de pagar, marque no app Minhas Contas.`)}`,
       'TRANSP:TRANSPARENT',

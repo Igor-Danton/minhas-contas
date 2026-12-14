@@ -27,6 +27,7 @@ export function BillSheet({ bill }: { bill?: Bill }) {
     setErrors(next);
     if (next.name || next.amount || cents === null) return;
     saveBill({
+      ...bill,
       id: bill?.id ?? newId(),
       name: name.trim(),
       amountCents: cents,

@@ -38,8 +38,22 @@ export function billStatus(dueDate: ISODate, paid: boolean, today: ISODate): Bil
   return 'pending';
 }
 
+/** Last month of a manual debt, or undefined for bills without installments. */
+export function billLastMonth(bill: Bill): YearMonth | undefined {
+  if (!bill.installments) return undefined;
+  const { total, first } = bill.installments;
+  return addMonths(bill.startMonth, total - first);
+}
+
+/** Installment number the bill pays in `month`, or undefined when it has no installments. */
+export function installmentNumber(bill: Bill, month: YearMonth): number | undefined {
+  if (!bill.installments) return undefined;
+  return bill.installments.first + monthDiff(bill.startMonth, month);
+}
+
 function billExistsIn(bill: Bill, month: YearMonth): boolean {
-  return monthDiff(bill.startMonth, month) >= 0;
+  const last = billLastMonth(bill);
+  return monthDiff(bill.startMonth, month) >= 0 && (!last || monthDiff(month, last) >= 0);
 }
 
 /**

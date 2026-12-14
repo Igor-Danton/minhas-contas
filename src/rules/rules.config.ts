@@ -35,6 +35,18 @@ export const RULES = {
     reason: 'A fatura de {month} está em {invoice}, {percent}% do que você recebe ({income}).',
     suggestion: 'Evite novas compras no cartão este mês, principalmente parceladas.',
   },
+  debtLoad: {
+    enabled: true,
+    maxPercentOfGross: 30,
+    title: 'As prestações estão pesando',
+    reason: 'Este mês são {committed} em prestações, {percent}% da sua aposentadoria ({gross}).',
+    suggestion:
+      'Antes de fazer uma compra parcelada ou um empréstimo novo, converse com alguém de confiança.',
+    newDebtWarning:
+      'Com essa compra, em {month} suas prestações chegam a {percent}% da aposentadoria.',
+    newDebtWarningDebt:
+      'Com essa dívida, em {month} suas prestações chegam a {percent}% da aposentadoria.',
+  },
   aboveAverage: {
     enabled: true,
     /** Spending this month must exceed the average by this factor (150 = 50% above). */
@@ -55,5 +67,23 @@ export const RULES = {
     suggestion: 'Veja se alguma conta pode esperar ou converse com alguém de confiança.',
   },
 } as const;
+
+/** Suggested monthly limit per category, as a percent of net income. Total 85; 15% stays free. */
+export const LIMIT_WEIGHTS: Readonly<Record<string, number>> = {
+  farmacia: 10,
+  saude: 8,
+  luz: 6,
+  agua: 3,
+  gas: 2,
+  internet: 4,
+  telefone: 3,
+  casa: 4,
+  mercado: 25,
+  familia: 8,
+  transporte: 5,
+  lazer: 3,
+  roupas: 2,
+  outros: 2,
+};
 
 export type RulesConfig = typeof RULES;
