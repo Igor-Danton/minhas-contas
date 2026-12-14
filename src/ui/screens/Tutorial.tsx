@@ -6,7 +6,7 @@ import { Icon } from '../components/Icon';
 
 const STEPS: { art: IconName; title: string; text: string }[] = [
   {
-    art: 'lock',
+    art: 'bills',
     title: 'Boas-vindas ao Minhas Contas',
     text: 'Aqui você anota o dinheiro que entra e o que sai, e vê quanto sobrou no mês. Tudo fica guardado só neste celular.',
   },
